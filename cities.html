@@ -586,7 +586,11 @@ function selectCitySuggestion(it) {
   applyFilters();
 }
 
-// Initial render
+// Initial render (cities.html?country=France, from the homepage search, opens filtered to that country)
+(function(){
+  const qc = new URLSearchParams(location.search).get("country");
+  if (qc) document.getElementById("city-search").value = qc;
+})();
 applyFilters();
 
 // Live search + sort

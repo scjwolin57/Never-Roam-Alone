@@ -127,8 +127,12 @@
     const html = await fetch("index.html").then(r => r.text());
     const match = html.match(/const CITIES = (\[[\s\S]*?\n\]);/);
     if (!match) throw new Error("city list not found");
-    // eslint-disable-next-line no-new-func
-    cities = new Function(`return ${match[1]};`)();
+    // The live site's Content Security Policy blocks new Function/eval, so the
+    // list is read as JSON: some rows have unquoted keys, so quote them first.
+    cities = JSON.parse(match[1]
+      .replace(/\/\/[^\n]*/g, "")
+      .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":')
+      .replace(/,(\s*[}\]])/g, "$1"));
   } catch (e) {
     console.error("Failed to load city coordinates:", e);
     showEmpty("Couldn't load the map data. Please try again later.");

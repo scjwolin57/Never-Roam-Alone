@@ -1818,7 +1818,7 @@ map.on("load", () => {
   CITIES.forEach(function(c){ byCountry[c.country] = (byCountry[c.country]||0) + 1; });
   var countryNames = Object.keys(byCountry).sort(function(a,b){ return a.localeCompare(b); });
   var countries = countryNames.map(function(k){
-    return {name:k, n:norm(k), tag:"Country · " + byCountry[k] + (byCountry[k] === 1 ? " guide" : " guides"), url:"country-map.html?country=" + encodeURIComponent(k)};
+    return {name:k, n:norm(k), tag:"Country · " + byCountry[k] + (byCountry[k] === 1 ? " guide" : " guides"), url:"cities.html?country=" + encodeURIComponent(k)};
   });
   var places = [], asked = false, ready = false;
   function loadPlaces(){
