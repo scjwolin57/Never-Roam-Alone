@@ -1932,42 +1932,31 @@
     });
     return dayTripsP;
   }
-  // CITY_TRANSIT lives inside city.html; fetch it once and cut the object out.
+  // Transit lives in each city's citydata/<slug>.json (the `transit` key);
+  // the slug comes from citydata/_index.json, fetched once.
   function loadTransit(){
-    if (!transitP) transitP = fetch("city.html")
-      .then(r => r.ok ? r.text() : "")
-      .then(txt => {
-        const start = txt.indexOf("CITY_TRANSIT = {");
-        if (start < 0) return {};
-        let i = txt.indexOf("{", start), depth = 0, inStr = false, q = "", esc2 = false;
-        for (let j = i; j < txt.length; j++){
-          const ch = txt[j];
-          if (inStr){
-            if (esc2) esc2 = false;
-            else if (ch === "\\") esc2 = true;
-            else if (ch === q) inStr = false;
-          } else if (ch === '"' || ch === "'"){ inStr = true; q = ch; }
-          else if (ch === "{") depth++;
-          else if (ch === "}"){
-            depth--;
-            // Not strict JSON (some cities use unquoted keys), so evaluate the
-            // object literal — it's our own file, fetched from our own site.
-            if (!depth) return (new Function("return (" + txt.slice(i, j + 1) + ")"))();
-          }
-        }
-        return {};
-      })
+    if (!transitP) transitP = fetch("citydata/_index.json")
+      .then(r => r.ok ? r.json() : {})
+      .then(idx => idx.slug || {})
       .catch(() => ({}));
     return transitP;
   }
+  async function transitFor(slugs, cityName){
+    const slug = slugs[cityName];
+    if (!slug) return null;
+    try {
+      const r = await fetch("citydata/" + slug + ".json");
+      return r.ok ? ((await r.json()).transit || null) : null;
+    } catch (e) { return null; }
+  }
   async function gatherTripTips(it, cities){
-    const [dayTrips, transit] = await Promise.all([loadDayTrips(), loadTransit()]);
+    const [dayTrips, slugs] = await Promise.all([loadDayTrips(), loadTransit()]);
     const sb = NRA_AUTH.client();
     return Promise.all(cities.map(async p => {
       const g = guideOf(p.place);
       const cityName = g ? g.city : p.place;
       const d = (window.NRA_DESTINATIONS || []).find(x => x.city.toLowerCase() === cityName.toLowerCase());
-      const t = transit[cityName] || null;
+      const t = await transitFor(slugs, cityName);
       const dts = (dayTrips[cityName] || {});
       const pool = [].concat(dts.half || [], dts.full || []).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
       // published events in that city during their stay (skipped without dates)
