@@ -58,7 +58,21 @@
     cursor:pointer;color:var(--green);font-size:1.1rem}
   .picker .swap:hover{background:rgba(63,81,56,.08)}
   /* full city name under a dropdown, shown only when the dropdown cuts the name off (small phones) */
-  .picker .pick-full{flex-basis:100%;margin:-10px 0 0;text-align:center;font-size:.82rem;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+  .picker .pick-full{margin:6px 0 0;text-align:center;font-size:.82rem;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+  /* search box above each city dropdown */
+  .picker .pick-col{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
+  .picker .pick-col select{width:100%;max-width:100%}
+  .pick-search{position:relative}
+  .pick-search input{width:100%;box-sizing:border-box;font-size:.95rem;font-family:inherit;padding:10px 14px;border-radius:3px;
+    border:1.5px solid rgba(63,81,56,.3);background:#fff;color:var(--ink)}
+  .pick-search input:focus{outline:none;border-color:var(--green)}
+  .pick-search .ac-list{list-style:none;margin:4px 0 0;padding:6px;position:absolute;z-index:30;left:0;right:0;top:100%;
+    background:#fff;border:1px solid rgba(63,81,56,.2);box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:290px;overflow:auto;text-align:left}
+  .pick-search .ac-list li{padding:9px 12px;cursor:pointer}
+  .pick-search .ac-list li:hover,.pick-search .ac-list li.active{background:rgba(63,81,56,.08)}
+  .pick-search .ac-city{display:block;font-weight:600;font-size:.95rem;overflow-wrap:anywhere}
+  .pick-search .ac-name{display:block;color:var(--muted);font-size:.78rem;font-weight:400}
+  .pick-search .ac-none{color:var(--muted);cursor:default}
 
   .hint{text-align:center;color:var(--muted);font-size:.9rem;margin:6px 0 30px}
 
@@ -155,11 +169,17 @@
   </div>
 
   <div class="picker">
-    <select id="cityA"><option value="" selected disabled>Choose a city…</option></select>
-    <p class="pick-full" id="cityAFull" hidden></p>
+    <div class="pick-col">
+      <div class="pick-search"><input type="search" id="cityASearch" data-for="cityA" placeholder="Search cities…" autocomplete="off" aria-label="Search for the first city"><ul class="ac-list" hidden></ul></div>
+      <select id="cityA"><option value="" selected disabled>Choose a city…</option></select>
+      <p class="pick-full" id="cityAFull" hidden></p>
+    </div>
     <span class="vs">vs</span>
-    <select id="cityB"><option value="" selected disabled>Choose a city…</option></select>
-    <p class="pick-full" id="cityBFull" hidden></p>
+    <div class="pick-col">
+      <div class="pick-search"><input type="search" id="cityBSearch" data-for="cityB" placeholder="Search cities…" autocomplete="off" aria-label="Search for the second city"><ul class="ac-list" hidden></ul></div>
+      <select id="cityB"><option value="" selected disabled>Choose a city…</option></select>
+      <p class="pick-full" id="cityBFull" hidden></p>
+    </div>
     <button type="button" class="swap" id="swapBtn" title="Swap cities" aria-label="Swap cities">&#8646;</button>
   </div>
   <p class="hint" id="pickHint">Pick two cities to see them compared.</p>
@@ -3797,6 +3817,56 @@ document.getElementById("swapBtn").addEventListener("click", ()=>{
   updateURL(); renderCompare(); showFullNames();
 });
 window.addEventListener("resize", showFullNames);
+
+/* ---- Search box above each city dropdown: type a city or country, pick a match ---- */
+(function(){
+  const fold = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
+  const idx = SORTED_CITIES.map(c => ({c, n:fold(c.city), k:fold(c.country)}));
+  document.querySelectorAll(".pick-search input").forEach(inp => {
+    const sel = document.getElementById(inp.dataset.for), list = inp.nextElementSibling;
+    let items = [], active = -1;
+    function render(){
+      const q = fold(inp.value);
+      if (!q){ list.hidden = true; items = []; return; }
+      const starts = [], has = [], country = [];
+      idx.forEach(x => {
+        if (x.n.startsWith(q)) starts.push(x.c);
+        else if (x.n.includes(q)) has.push(x.c);
+        else if (x.k.includes(q)) country.push(x.c);
+      });
+      items = starts.concat(has, country).slice(0, 50);
+      active = -1;
+      list.innerHTML = items.length
+        ? items.map((c, i) => '<li data-i="'+i+'"><span class="ac-city">'+esc(c.city)+'</span><span class="ac-name">'+esc(c.country)+'</span></li>').join("")
+        : '<li class="ac-none">No city guide matches.</li>';
+      list.hidden = false;
+    }
+    function pick(c){
+      if (!c) return;
+      sel.value = c.city;
+      inp.value = ""; list.hidden = true; items = [];
+      sel.dispatchEvent(new Event("change"));
+    }
+    inp.addEventListener("input", render);
+    inp.addEventListener("focus", () => { if (inp.value) render(); });
+    inp.addEventListener("keydown", e => {
+      if (list.hidden) return;
+      if (e.key === "ArrowDown"){ active = Math.min(active + 1, items.length - 1); e.preventDefault(); }
+      else if (e.key === "ArrowUp"){ active = Math.max(active - 1, 0); e.preventDefault(); }
+      else if (e.key === "Enter"){ e.preventDefault(); pick(items[active >= 0 ? active : 0]); return; }
+      else if (e.key === "Escape"){ list.hidden = true; return; }
+      else return;
+      [...list.children].forEach((li, i) => li.classList.toggle("active", i === active));
+      if (list.children[active]) list.children[active].scrollIntoView({block:"nearest"});
+    });
+    list.addEventListener("mousedown", e => {
+      const li = e.target.closest("li[data-i]");
+      if (li){ e.preventDefault(); pick(items[+li.dataset.i]); }
+    });
+    document.addEventListener("click", e => { if (!inp.parentElement.contains(e.target)) list.hidden = true; });
+  });
+})();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(showFullNames);
 showFullNames();
 
