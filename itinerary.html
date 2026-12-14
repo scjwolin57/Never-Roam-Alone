@@ -136,6 +136,18 @@
   }
   .req-btn:hover:not(:disabled){background:#b34a3a;color:#fff}
   .req-btn:disabled{opacity:.65;cursor:default;border-color:rgba(63,81,56,.35);color:var(--green)}
+  /* "Add to trip" on a loose stop of the Past trips tab (Jeff, 2026-12-14) */
+  .move-btn{border:2px solid var(--green);background:var(--green);color:#fff;cursor:pointer;font-weight:700;font-size:.76rem;
+    font-family:inherit;padding:6px 13px;border-radius:3px;transition:.2s;flex-shrink:0;white-space:nowrap}
+  .move-btn:hover:not(:disabled){background:var(--coral);border-color:var(--coral)}
+  .move-btn:disabled{background:none;color:var(--muted);border-color:rgba(63,81,56,.25);cursor:default}
+  .move-list{display:flex;flex-direction:column;gap:9px;margin:0 0 6px}
+  .move-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:2px solid rgba(63,81,56,.22);
+    background:#fff;padding:11px 14px;cursor:pointer;font-family:inherit;color:var(--ink);border-radius:0;transition:.15s}
+  .move-pick:hover:not(:disabled){border-color:var(--green);background:rgba(63,81,56,.06)}
+  .move-pick b{font-size:.98rem;overflow-wrap:anywhere}
+  .move-pick small{color:var(--muted);font-size:.78rem;font-weight:600}
+  .move-pick.best{border-color:var(--green)}
   .rm-btn{
     border:none;background:none;color:var(--muted);cursor:pointer;font-size:1.15rem;line-height:1;
     padding:6px 8px;border-radius:8px;flex-shrink:0;
@@ -243,7 +255,7 @@
   .ig-stop .where .ig-saved{margin-left:6px}
   .ig-table .trip-table td.tcountry{white-space:normal}
   .ig-table .trip-table td.tcountry .tc-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ig-table .trip-table td.tcountry .ig-saved{margin-top:4px}
+  .ig-table .trip-table td.tcountry .ig-saved{margin-top:4px;max-width:100%;white-space:normal;text-align:left}   /* fits a narrow country cell at 320 instead of being cut off */
   .saved-modal{max-height:85vh;overflow:auto}
   .saved-modal h3 small{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px}
   .saved-cat{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--green);display:inline-block;padding:3px 8px;margin:14px 0 6px}
@@ -480,6 +492,9 @@
 
   @media (max-width:560px){
     .stop{flex-wrap:wrap}
+    /* a loose past stop with "Add to trip": city info keeps the first line, the buttons go under it */
+    .stop:has(.move-btn) .info{flex-basis:calc(100% - 90px)}
+    .stop .move-btn{margin-left:auto}
     .suggest{right:0}
     .ig-stop{flex-wrap:wrap}
     /* date boxes shrink to fit the card instead of running off its right edge */
@@ -621,6 +636,18 @@
 </div>
 
 <!-- ===== "Saved places" popup: everything saved to one trip for one city, by category ===== -->
+<!-- ===== "Add to trip" for a loose stop on the Past trips tab: pick the past trip ===== -->
+<div class="share-overlay" id="move-overlay" role="dialog" aria-modal="true" aria-labelledby="move-title">
+  <div class="share-modal">
+    <h3 id="move-title">Add to which trip?</h3>
+    <p id="move-sub"></p>
+    <div class="move-list" id="move-list"></div>
+    <div class="sm-btns" style="margin-top:12px">
+      <button type="button" class="sm-no" id="move-close">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== shown when Edit trip is pressed on a past trip (Jeff, 2026-12-14) ===== -->
 <div class="share-overlay" id="pastedit-overlay" role="dialog" aria-modal="true" aria-labelledby="pastedit-title">
   <div class="share-modal">
@@ -910,6 +937,8 @@
       return;
     }
     emptyEl.style.display = "none";
+    /* a loose past stop can be moved into a past trip shown on this tab */
+    const canMove = type === "past" && signedIn() && pastTripCards().length > 0;
     items.forEach((it, i) => {
       const g = guideOf(it.place);
       const row = document.createElement("div");
@@ -933,6 +962,7 @@
         ${g ? "" : (requested(it.place)
             ? `<button class="req-btn" disabled>Guide requested ✓</button>`
             : `<button class="req-btn" data-req="${esc(it.place)}" data-ctry="${esc(it.country||"")}">Request city guide</button>`)}
+        ${canMove ? `<button class="move-btn" type="button" data-move="${esc(String(it.id))}"${(it.arrive && it.depart) ? "" : " disabled"} title="${(it.arrive && it.depart) ? "Add this stop to one of your past trips" : "Pick the arrive and depart dates first"}">Add to trip</button>` : ""}
         <button class="rm-btn" data-rm="${esc(String(it.id))}" title="Remove" aria-label="Remove ${esc(it.place)}">✕</button>`;
       listEl.appendChild(row);
       paintHol(row);
@@ -951,6 +981,8 @@
         if (aEl.value && dEl.value && dEl.value < aEl.value){ dEl.value = aEl.value; if (fpD) fpD.setDate(aEl.value, false); }
         checkChrono();
         paintHol(row);
+        const mv = row.querySelector("[data-move]");
+        if (mv){ const ready = !!(aEl.value && dEl.value); mv.disabled = !ready; mv.title = ready ? "Add this stop to one of your past trips" : "Pick the arrive and depart dates first"; }
         try{ await updateDates(id, aEl.value, dEl.value); }
         catch(e){ status("Couldn't save that date — please try again.", "err"); }
       };
@@ -960,6 +992,16 @@
 
     /* drag handles */
     listEl.querySelectorAll(".drag").forEach(h => h.addEventListener("pointerdown", startDrag));
+
+    /* "Add to trip": choose a past trip, then the stop moves into it */
+    listEl.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", () => {
+      const row = b.closest(".stop");
+      const it = items.find(x => String(x.id) === b.dataset.move);
+      if (!it) return;
+      const a = row.querySelector("[data-arrive]").value, d = row.querySelector("[data-depart]").value;
+      if (!a || !d){ status("Pick the arrive and depart dates first.", "err"); return; }
+      openMoveModal({ id: it.id, place: it.place, country: it.country || "" }, a, d);
+    }));
 
     /* remove buttons */
     listEl.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", async () => {
@@ -1662,11 +1704,62 @@
       ["pa-arrive","pa-depart"].forEach(id => { const el = $(id); if (el && el._flatpickr) el._flatpickr.clear(); else if (el) el.value = ""; });
       status(replaceStops.length ? `${place} replaced ${replaceStops.map(p => p.place).join(", ")}.` : `${place} added to this trip.`, "ok");
       renderItineraries();
+      return true;
     }catch(e){
       status("Couldn't add that stop — please try again.", "err");
       hideConflict();
+      return false;
     }
   }
+
+  /* ---- move a loose Past-tab stop into a past trip (Jeff, 2026-12-14) ----
+     The trips offered are the past trips on this tab; the one whose dates sit
+     closest to the stop's dates is listed first. */
+  function pastTripCards(){
+    return type === "past" ? Array.from($("itin-groups").querySelectorAll(".itin-group")) : [];
+  }
+  let moveStop = null;
+  function openMoveModal(stop, a, d){
+    moveStop = { ...stop, a, d };
+    const gap = card => {   // days between the stop and the trip's date span (0 = inside or touching)
+      const ds = (card._cities || []).flatMap(p => [p.arrive, p.depart]).filter(Boolean).sort();
+      if (!ds.length) return 1e9;
+      const day = x => new Date(x + "T00:00:00").getTime() / 864e5;
+      if (d < ds[0]) return day(ds[0]) - day(d);
+      if (a > ds[ds.length - 1]) return day(a) - day(ds[ds.length - 1]);
+      return 0;
+    };
+    const cards = pastTripCards().map(c => ({ c, g: gap(c) })).sort((x, y) => x.g - y.g);
+    $("move-title").textContent = `Add ${stop.place} to which trip?`;
+    $("move-sub").textContent = `${dateRange(a, d)}. The stop goes into the trip in date order.`;
+    $("move-list").innerHTML = cards.map(({ c }, i) => {
+      const cities = c._cities || [];
+      const ds = cities.flatMap(p => [p.arrive, p.depart]).filter(Boolean).sort();
+      const span = ds.length ? dateRange(ds[0], ds[ds.length - 1]) : "No dates yet";
+      const nm = (c.querySelector(".ig-name") || {}).value || "Trip";
+      return `<button type="button" class="move-pick${i === 0 ? " best" : ""}" data-move-trip="${esc(c.dataset.id)}"><b>${esc(nm)}</b><small>${esc(span)} · ${cities.length} ${cities.length === 1 ? "stop" : "stops"}</small></button>`;
+    }).join("");
+    $("move-list").querySelectorAll("[data-move-trip]").forEach(b => b.addEventListener("click", () => moveInto(b)));
+    $("move-overlay").classList.add("open");
+  }
+  function closeMoveModal(){ $("move-overlay").classList.remove("open"); moveStop = null; }
+  async function moveInto(btn){
+    const st = moveStop; if (!st) return;
+    const card = $("itin-groups").querySelector('.itin-group[data-id="' + CSS.escape(btn.dataset.moveTrip) + '"]');
+    if (!card) return;
+    const clash = (card._cities || []).filter(p => stopsOverlap(st.a, st.d, p));
+    if (clash.length && !window.confirm(`These dates overlap ${clash.map(p => `${p.place} (${dateRange(p.arrive, p.depart)})`).join(", ")} in this trip. Add ${st.place} anyway?`)) return;
+    $("move-list").querySelectorAll("button").forEach(b => b.disabled = true);
+    const ok = await pastCommit(card, st.place, st.country, st.a, st.d, []);
+    if (!ok){ $("move-list").querySelectorAll("button").forEach(b => b.disabled = false); return; }
+    closeMoveModal();
+    try{ await removeItem(st.id); }catch(e){ status(`${st.place} was added to the trip, but couldn't be taken off the list above. Remove it with ✕.`, "err"); }
+    render();
+    status(`${st.place} added to “${(card.querySelector(".ig-name") || {}).value || "the trip"}.”`, "ok");
+  }
+  $("move-close").addEventListener("click", closeMoveModal);
+  $("move-overlay").addEventListener("click", (e) => { if (e.target === $("move-overlay")) closeMoveModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("move-overlay").classList.contains("open")) closeMoveModal(); });
 
   /* ---- read-only table for one trip card (reuses the Past-tab table styling) ---- */
   function buildTripTable(cities, savedBtnFor){
