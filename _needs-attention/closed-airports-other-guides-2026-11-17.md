@@ -96,3 +96,5 @@ These airports are not closed. Their notes went on the airport's own note line, 
 **Tooling:** `add_city_to_sheet.py` used to write "— $" for a transit route with no fare. It now writes no price, the same as the Other Airports tab.
 
 D16 is closed.
+
+**Santo Domingo, La Isabela (JBQ), checked 2026-12-14:** kept, no change. It has scheduled flights: Air Century is based there. Its weekly Bonaire route launched June 2025, it is working on Venezuela routes (Dominican Today, 11 Feb 2026), and a JBQ departure is tracked on 28 July 2026 (FlightStats CEY181). The guide's note, "Small regional airport, mainly Air Century Caribbean flights", still fits. This was the last unchecked item in D16.
