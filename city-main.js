@@ -143,7 +143,10 @@ function buildVisitSection(cityName){
         <div class="stay-days"><b>${n}</b> <span>${unit}</span></div>
         <div class="stay-label">${t.label}</div>
         <div class="stay-blurb">${t.blurb}</div>
-        ${voteWidgetHTML({type:"stay_card", id:`${cityAttr}:${i}`, city:cityAttr, extraClass:"stay-vote", size:15})}
+        <div class="stay-rate">
+          <div class="stay-rate-q"><span>Have you visited before?</span> <span>This timeframe is:</span></div>
+          ${voteWidgetHTML({type:"stay_card", id:`${cityAttr}:${i}`, city:cityAttr, extraClass:"stay-vote", size:13, upText:"Accurate", downText:"Not accurate"})}
+        </div>
       </div>`;
   }).join("");
   return `
