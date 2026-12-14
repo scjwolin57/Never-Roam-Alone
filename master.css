@@ -110,6 +110,9 @@ nav.links a.active{color:var(--teal);border-color:var(--coral)}
 .vote-icon{display:block;flex-shrink:0}
 .vote-icon-down{transform:scaleY(-1)}
 .vote-count{font-size:.72rem;font-weight:700;min-width:.7em;text-align:left}
+/* Labelled votes (upText / downText): the word in the vote's own colour (votes.js, 2026-12-14) */
+.vote-labelled .vote-btn{gap:5px}
+.vote-text{font-size:.76rem;font-weight:700;white-space:nowrap}
 /* Info bubble on a label or a vote widget: hover on desktop, tap to toggle on
    touch. Lived in city.html until 2026-09-23; moved here so post.html and any
    other page with a vote widget shows it too. white-space:pre-line is what

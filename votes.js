@@ -84,11 +84,16 @@ window.NRA_VOTES = (function(){
         ? `<svg class="vote-icon vote-icon-heart-no" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${HEART_PATH}" fill="currentColor" stroke="none" transform="translate(5.4 5.3) scale(.55)"/><circle cx="12" cy="12" r="10"/><line x1="5" y1="5" x2="19" y2="19"/></svg>`
         : `<svg class="vote-icon vote-icon-heart" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${HEART_PATH}"/></svg>`
       : down => `<svg class="vote-icon${down ? " vote-icon-down" : ""}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${VOTE_HAND_PATH}"/></svg>`;
-    return `<div class="vote-widget${opts.extraClass ? " " + opts.extraClass : ""}" data-vote-type="${escAttr(opts.type)}" data-vote-id="${escAttr(opts.id)}" data-vote-city="${escAttr(opts.city)}">
-    <button type="button" class="vote-btn vote-down" aria-label="${escAttr(downLabel)}">${icon(true)}<span class="vote-count"></span></button>
-    <button type="button" class="vote-btn vote-up" aria-label="${escAttr(upLabel)}">${icon(false)}<span class="vote-count"></span></button>
+    /* opts.upText / opts.downText: a word beside each icon, like first, and no info bubble
+       (the words say what the vote means; stay cards, Jeff 2026-12-14) */
+    const labelled = !!(opts.upText || opts.downText);
+    const txt = t => t ? `<span class="vote-text">${escAttr(t)}</span>` : "";
+    const downBtn = `<button type="button" class="vote-btn vote-down" aria-label="${escAttr(downLabel)}">${icon(true)}${txt(opts.downText)}<span class="vote-count"></span></button>`;
+    const upBtn = `<button type="button" class="vote-btn vote-up" aria-label="${escAttr(upLabel)}">${icon(false)}${txt(opts.upText)}<span class="vote-count"></span></button>`;
+    return `<div class="vote-widget${labelled ? " vote-labelled" : ""}${opts.extraClass ? " " + opts.extraClass : ""}" data-vote-type="${escAttr(opts.type)}" data-vote-id="${escAttr(opts.id)}" data-vote-city="${escAttr(opts.city)}">
+    ${labelled ? upBtn + downBtn : downBtn + upBtn}
     ${opts.beforeHint || ""}
-    <button type="button" class="note-btn hint-btn" data-hint="${escAttr(hint)}" onclick="event.stopPropagation();this.classList.toggle('open')" aria-label="What this rates">${INFO_ICON}</button>
+    ${labelled ? "" : `<button type="button" class="note-btn hint-btn" data-hint="${escAttr(hint)}" onclick="event.stopPropagation();this.classList.toggle('open')" aria-label="What this rates">${INFO_ICON}</button>`}
   </div>`;
   }
 
