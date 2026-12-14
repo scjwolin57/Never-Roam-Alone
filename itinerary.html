@@ -621,6 +621,17 @@
 </div>
 
 <!-- ===== "Saved places" popup: everything saved to one trip for one city, by category ===== -->
+<!-- ===== shown when Edit trip is pressed on a past trip (Jeff, 2026-12-14) ===== -->
+<div class="share-overlay" id="pastedit-overlay" role="dialog" aria-modal="true" aria-labelledby="pastedit-title">
+  <div class="share-modal">
+    <h3 id="pastedit-title">You're editing a past trip</h3>
+    <p>Past trips can only be changed here, on this trip. They are not offered when you add a city or a place from a city guide. Dates in the past can be picked.</p>
+    <div class="sm-btns">
+      <button type="button" class="sm-no" id="pastedit-close">Got it</button>
+    </div>
+  </div>
+</div>
+
 <div class="share-overlay" id="saved-overlay" role="dialog" aria-modal="true" aria-labelledby="saved-title">
   <div class="share-modal saved-modal">
     <h3 id="saved-title">Saved places</h3>
@@ -2006,6 +2017,7 @@
         tripCardView[id] = (tripCardView[id] || "table") === "edit" ? (tripLastView[id] || "table") : "edit";
         selectedTripId = id;
         renderItineraries();
+        if (type === "past" && tripCardView[id] === "edit") $("pastedit-overlay").classList.add("open");
       });
     });
     /* per-trip Table/Calendar view switch */
@@ -2124,22 +2136,23 @@
         catch(e){ btn.disabled = false; status("Couldn't delete that — try again.", "err"); }
       });
     });
-    /* per-city arrive/depart dates — Upcoming is for trips still ahead of you,
-       so the calendar won't offer to pick a day that's already passed */
+    /* per-city arrive/depart dates. Current and upcoming trips: today or later only.
+       Past trips (Past trips tab): past dates are allowed (Jeff, 2026-12-14). */
     const todayISO = new Date().toISOString().slice(0,10);
+    const floorISO = type === "past" ? "" : todayISO;
     groups.querySelectorAll(".ig-stop").forEach(row => {
       const pid = row.dataset.pid;
       const a = row.querySelector("[data-pa]"), d = row.querySelector("[data-pd]");
       // a stop can't begin before the PREVIOUS stop's departure (fall back to its arrival, then today)
       const prevMin = () => {
         const prev = row.previousElementSibling;
-        if (!prev || !prev.classList.contains("ig-stop")) return todayISO;
+        if (!prev || !prev.classList.contains("ig-stop")) return floorISO;
         const ppd = prev.querySelector("[data-pd]"), ppa = prev.querySelector("[data-pa]");
         const v = (ppd && ppd.value) || (ppa && ppa.value) || "";
-        return (v && v > todayISO) ? v : todayISO;
+        return (v && v > floorISO) ? v : floorISO;
       };
-      const minForArrive = () => prevMin();
-      const minForDepart = () => { const pm = prevMin(); return (a && a.value && a.value > pm) ? a.value : pm; };
+      const minForArrive = () => prevMin() || null;
+      const minForDepart = () => { const pm = prevMin(); return ((a && a.value && a.value > pm) ? a.value : pm) || null; };
       // don't set minDate at load time — if a box already holds a saved date earlier
       // than today, flatpickr would refuse to display it. Apply the limit only once
       // the calendar is opened, so it blocks new picks without hiding old dates.
@@ -2390,6 +2403,12 @@
   $("saved-close").addEventListener("click", closeSavedModal);
   $("saved-overlay").addEventListener("click", (e) => { if (e.target === $("saved-overlay")) closeSavedModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("saved-overlay").classList.contains("open")) closeSavedModal(); });
+
+  /* ---- "You're editing a past trip" popup ---- */
+  const closePastEdit = () => $("pastedit-overlay").classList.remove("open");
+  $("pastedit-close").addEventListener("click", closePastEdit);
+  $("pastedit-overlay").addEventListener("click", (e) => { if (e.target === $("pastedit-overlay")) closePastEdit(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("pastedit-overlay").classList.contains("open")) closePastEdit(); });
 
   /* ---- "what does Make public/private do?" info popup (the ⓘ button next to it) ---- */
   function openPublicInfoModal(){ $("public-info-overlay").classList.add("open"); }

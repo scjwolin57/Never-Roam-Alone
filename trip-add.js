@@ -74,6 +74,9 @@
   .ta-pick.other{border-color:rgba(92, 105, 51,.14);font-weight:600}
   .ta-note{color:#5b6b75;font-size:.85rem;margin:0 0 10px}
   .ta-note b{color:#1d2a32}
+  .ta-note.ta-past{margin:14px 0 0;font-size:.8rem}
+  .ta-note a{color:#5c6933;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+  .ta-note a:hover{color:#b5492c}
   .ta-more{border:none;background:none;padding:0;margin:4px 0 0;font-family:inherit;font-size:.82rem;font-weight:700;
     color:#5c6933;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   .ta-more:hover{color:#b5492c}
@@ -143,7 +146,8 @@
     const r1 = await sb.from("itineraries").select("id,name")
       .order("sort_order", { ascending:true }).order("created_at", { ascending:true });
     if (r1.error) throw r1.error;
-    const r2 = await sb.from("itinerary_places").select("itinerary_id,place");
+    const r2 = await sb.from("itinerary_places").select("itinerary_id,place,arrive,depart")
+      .order("sort_order", { ascending:true }).order("created_at", { ascending:true });
     if (r2.error) throw r2.error;
     let wish = [];
     if (mode === "add"){
@@ -151,8 +155,24 @@
       if (r3.error) throw r3.error;
       wish = r3.data || [];
     }
-    return { itins: r1.data || [], places: r2.data || [], wish };
+    /* past trips are never offered here: they are changed only on their own card on the
+       Past trips tab (Jeff, 2026-12-14). "Past" is the itinerary page's rule (tripEnded). */
+    const stops = {};
+    (r2.data || []).forEach(p => { (stops[p.itinerary_id] = stops[p.itinerary_id] || []).push(p); });
+    const all = r1.data || [];
+    const itins = all.filter(it => !tripEnded(stops[it.id] || []));
+    return { itins, places: r2.data || [], wish, pastCount: all.length - itins.length };
   }
+  /* same rule as itinerary.html: the last stop (by order) ended before today; its depart
+     date wins, else its arrive date; a last stop with no date keeps the trip open */
+  function tripEnded(cities){
+    if (!cities.length) return false;
+    const last = cities[cities.length - 1];
+    const end = last.depart || last.arrive;
+    return !!end && end < new Date().toISOString().slice(0,10);
+  }
+  /* one line under the trip list when past trips were left out */
+  const pastNote = n => n ? `<p class="ta-note ta-past">Past trips are not listed here. To change one, open it on the <a href="itinerary.html?type=past">Past trips</a> tab.</p>` : "";
 
   async function addToTrip(tripId, tripName, count, btn){
     // the city is already a stop on this trip: ask before adding it again
@@ -274,9 +294,9 @@
       </button></div>`;
     }
 
-    html += `<div class="ta-sect">Your trips</div>`;
+    html += `<div class="ta-sect">Your current &amp; upcoming trips</div>`;
     if (!data.itins.length){
-      html += `<p class="ta-empty">No trips yet — name one below to get started.</p>`;
+      html += `<p class="ta-empty">${data.pastCount ? "No current or upcoming trips." : "No trips yet."} Name one below to get started.</p>`;
     } else {
       html += `<div class="ta-list" id="ta-trips">` + data.itins.map(it => {
         const cities = byItin[it.id] || [];
@@ -289,6 +309,7 @@
         </button>`;
       }).join("") + `</div>`;
     }
+    html += pastNote(data.pastCount);
     body.innerHTML = html;
 
     const wishBtn = $("#ta-wish");
@@ -318,15 +339,16 @@
     if (withCity.length){
       html += `<div class="ta-sect">Your trips with ${esc(curCity)}</div><div class="ta-list">${withCity.map(it => tripBtn(it, false)).join("")}</div>`;
     } else if (data.itins.length){
-      html += `<p class="ta-note">None of your trips include <b>${esc(curCity)}</b> yet. Start a new trip below, and ${esc(curCity)} goes in as its first stop.</p>`;
+      html += `<p class="ta-note">None of your current or upcoming trips include <b>${esc(curCity)}</b> yet. Start a new trip below, and ${esc(curCity)} goes in as its first stop.</p>`;
     } else {
-      html += `<p class="ta-note">No trips yet. Name one below and <b>${esc(curCity)}</b> goes in as its first stop, with ${esc(curItem.name)} saved under it.</p>`;
+      html += `<p class="ta-note">${data.pastCount ? "No current or upcoming trips." : "No trips yet."} Name one below and <b>${esc(curCity)}</b> goes in as its first stop, with ${esc(curItem.name)} saved under it.</p>`;
     }
     if (others.length){
       /* trips without the city sit behind a text button so the main choice stays clear */
       html += `<button type="button" class="ta-more" id="ta-more" aria-expanded="false">Add to another trip (${others.length})</button>
         <div id="ta-others" hidden><div class="ta-sect">Other trips</div><div class="ta-list">${others.map(it => tripBtn(it, true)).join("")}</div></div>`;
     }
+    html += pastNote(data.pastCount);
     body.innerHTML = html;
     const more = $("#ta-more");
     if (more) more.addEventListener("click", () => {
