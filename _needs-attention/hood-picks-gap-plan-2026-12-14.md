@@ -1,0 +1,65 @@
+# Hood picks for the guides that have none: count, plan, cost (2026-12-14)
+
+Asked for by the "Build me an itinerary" test (branch `itinerary-builder`): its day plans are built around each
+neighborhood's coffee, lunch, dinner and drinks picks, so a guide with no picks gets a plan with no meals.
+Nothing has been spent or loaded yet. **One question for Jeff at the bottom.**
+
+## The real count (from citydata, 2026-12-14)
+
+| Group | Guides |
+|---|---|
+| All guides | 893 |
+| No `eat`, no `cafes`, no `bars` at all | **608** |
+| No `eat` and no `cafes`, but some `bars` (Shanghai, Shenzhen, Karbala, Nelspruit) | 4 |
+| Missing at least one of the three sections | 691 |
+
+Split of the 608 by the first phase (the 393 guides with 500,000+ international visitors in `destinations.js`):
+
+| Group | Guides | Mapped neighborhoods |
+|---|---|---|
+| Inside the first phase, still waiting for a batch | **152** | 660 |
+| Inside the first phase, mainland China (skipped: map datum and website problem) | 20 | |
+| Inside the first phase, batched before and nothing passed (Najaf) | 1 | |
+| **Outside the first phase** (under 500,000 visitors) | **435** | 1,459 (not counting 28 in mainland China) |
+
+Outside the first phase by visitors: 138 at 250,000 to 500,000; 136 at 100,000 to 250,000; 161 under 100,000.
+The 152-city queue, most visited first, starts: Hiroshima, San Antonio, Geneva, Casablanca, Saint Petersburg,
+Algiers, Montego Bay, Guatemala City, Ljubljana, Belgrade, Sofia, Marbella, Paphos.
+
+## Cost of one batch (25 guides, from batch 8's own numbers)
+
+Batch 8 (2026-11-16) used exactly the 1,000 free calls: 612 area searches, 166 article-name checks and 222
+name searches. It ran out part-way, so 10 of its cities never got their name searches. A full batch is
+about **1,150 to 1,200 Google calls**, so **December's 1,000 free calls cover less than one full batch**
+(about 21 cities with name searches, or 25 cities with no name searches, as batch 8 did).
+At list price a call is about $0.04 (batch 7: about $40 for about 1,000 calls).
+
+| Part | Batches of 25 | Google calls | Free months (1,000 a month) | Or at list price |
+|---|---|---|---|---|
+| First phase queue (152) | 7 (6 x 25 + 2) | about 7,100 | about 7 | about $285 |
+| Outside the first phase (407, not China) | 17 | about 16,000 | about 16 | about $640 |
+| Mainland China (48) | | blocked until the China problem is solved | | |
+
+The 113 gap guides with a cached Google file hold only the one new neighborhood each from the October
+thin-keep work (61 already judged by a picker), so there is no free re-pick from cache for these guides.
+
+## What December's free calls were already set aside for
+
+Jeff, 2026-11-16 (TODO W6 and G2f): "g2f first, then thin neighborhoods with what's left". Batch 8 used all of
+November, so these wait for December:
+1. Name searches for the empty cards of batch 8's last 10 cities (Siem Reap in part, Bucharest, Dubrovnik,
+   Colmar, Banff, Marmaris, Fethiye, Samarkand, Aswan, Funchal): about 200 to 250 calls.
+2. The thin-keep neighborhoods (`RESUME_thin-keeps-picks.md`): 214 hoods, 127 eat, 164 coffee and 191 drink
+   cards empty on 2026-10-10. About 56 hoods need a wider area fetch (about 560 calls).
+
+Using December on a new batch would cross that order, so nothing has been spent.
+
+## Question for Jeff
+
+How should December's 1,000 free calls be used?
+- **A (keeps your 2026-11-16 order):** batch 8's 10 missing name searches, then the thin-keep hoods. No new
+  guides get picks this month; batch 9 starts on January's calls.
+- **B:** batch 9 now (the next 21 to 25 first-phase guides, Hiroshima onward). Batch 8's name searches and the
+  thin keeps move to January.
+- **C:** pay for the rest of the first phase (about $285 more than the free calls) so the itinerary builder has
+  meals in every 500,000+ guide sooner. Needs your yes and a billing check first.
