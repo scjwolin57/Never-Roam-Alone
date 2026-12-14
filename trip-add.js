@@ -155,6 +155,9 @@
   }
 
   async function addToTrip(tripId, tripName, count, btn){
+    // the city is already a stop on this trip: ask before adding it again
+    if (btn && btn.dataset.has === "1" &&
+        !window.confirm(`${curCity} is already in “${tripName}.” Do you want to add ${curCity} to this trip more than once?`)) return;
     if (btn) btn.disabled = true;
     setStatus("Adding…");
     try{
@@ -170,6 +173,7 @@
       if (btn){
         const newCount = count + 1;
         btn.dataset.count = newCount;
+        btn.dataset.has = "1";
         const n = btn.querySelector(".n");
         if (n) n.textContent = newCount + (newCount===1?" city":" cities") + " · ✓ in this trip";
         btn.disabled = false;
@@ -279,7 +283,7 @@
         // already in the trip? still tappable — you can visit a city twice on one trip
         const has = (mode === "add") && cities.includes(cityLc);
         const label = (cities.length + (cities.length===1?" city":" cities")) + (has ? " · ✓ in this trip" : "");
-        return `<button type="button" class="ta-pick" data-tid="${esc(it.id)}" data-tname="${esc(it.name)}" data-count="${cities.length}">
+        return `<button type="button" class="ta-pick" data-tid="${esc(it.id)}" data-tname="${esc(it.name)}" data-count="${cities.length}"${has ? ' data-has="1"' : ""}>
           <span>${esc(it.name)}</span>
           <span class="n">${label}</span>
         </button>`;
