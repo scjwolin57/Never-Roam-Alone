@@ -70,3 +70,29 @@ These airports are not closed. Their notes went on the airport's own note line, 
 | (d) Santo Domingo, La Isabela (JBQ) | Not checked | |
 
 **Still open:** (a) remove the Naples note on 1 December, once the airport has reopened. (e) the 9 data fixes.
+
+## Update 2026-12-14 (Jeff: "d16 a Naples is open again go d16")
+
+**(a) Naples:** reopened, per Jeff. The 4 Naples rows are deleted from the Airport Closures tab and the note is gone from Naples, Capri, Positano and Salerno.
+
+**(e) data fixes:**
+
+| Guide | Before | After | Source |
+|---|---|---|---|
+| Nagano | Shinshu Matsumoto Airport (FDA) | (MMJ). FDA is the airline, Fuji Dream Airlines | IATA code MMJ |
+| Pokhara | Pokhara International Airport (PKR), 3 km | (PHH), 7 km. All flights except Jomsom moved there on 1 Jan 2023. Taxi $6 kept (NPR 400 to 800 quoted) | Wikipedia; Kathmandu Post 1 Apr 2025; OSRM road distance 6.7 km |
+| Siargao | Sayak Airport | Sayak Airport (IAO) | IATA code |
+| Kuala Lumpur | KL Int'l (KLIA) | Kuala Lumpur International Airport (KLIA, KUL) | IATA code |
+| Rouen | Rouen Airport (URO) as the main airport (no flights since 2021) | Main airport is Paris CDG, 153 km. Beauvais (BVA) stays as the other airport. URO is off the guide and its closure row is deleted | see below |
+| Apia, Kanazawa, Poprad | | No change. These guides already use APW, KMQ and TAT as the main airport. FGI, NTQ and KSC are other airports with scheduled flights inside 200 km. My 2026-11-17 list was wrong on these three | citydata, Other Airports tab |
+| El Chaltén | El Calafate (FTE), 220 km | No change. The 200 km rule is for other airports. FTE is the main airport and no closer airport has flights | |
+
+**Rouen CDG figures (checked 2026-12-14):**
+- FlixBus coach: $15, from FlixBus's own route page.
+- Train (RER B, then Saint-Lazare to Rouen): no fixed fare, so no price is shown.
+- Taxi: $270, shown as "est.". Based on the average of drivers' quotes on montransport.com (about €250), at 1 USD = 0.927 EUR (open.er-api.com, 2026-12-14).
+- Car service: left empty because no fixed quote was found. The Klook transfer link covers it.
+
+**Tooling:** `add_city_to_sheet.py` used to write "— $" for a transit route with no fare. It now writes no price, the same as the Other Airports tab.
+
+D16 is closed.
