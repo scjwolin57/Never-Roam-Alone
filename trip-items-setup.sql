@@ -34,6 +34,12 @@ create table if not exists public.trip_items (
 
 create index if not exists trip_items_itin_idx on public.trip_items (itinerary_id);
 
+-- Optional day and time for each saved place, set in the city's itinerary
+-- popup on itinerary.html (Jeff, 2026-12-14). Both stay empty until the
+-- member picks them. Added later, so "add column if not exists".
+alter table public.trip_items add column if not exists visit_date date;
+alter table public.trip_items add column if not exists visit_time time;
+
 alter table public.trip_items enable row level security;
 
 -- Data API access (Supabase stops auto-granting on 2026-10-30). Mirrors the policies.
@@ -73,7 +79,8 @@ as $$
                'items',   coalesce((
                  select json_agg(json_build_object(
                           'kind', ti.kind, 'name', ti.name, 'section', ti.section,
-                          'hood', ti.hood, 'note', ti.note, 'map_url', ti.map_url)
+                          'hood', ti.hood, 'note', ti.note, 'map_url', ti.map_url,
+                          'visit_date', ti.visit_date, 'visit_time', ti.visit_time)
                         order by ti.kind, ti.sort_order, ti.created_at)
                  from public.trip_items ti
                  where ti.itinerary_id = i.id
