@@ -49,10 +49,7 @@
   .stop .items a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
   .stop .items a:hover{color:var(--coral)}
   .stop .items .h{color:var(--muted);font-weight:600}
-  /* "Show days and times" (trip_items visit_date / visit_time; Jeff, 2026-12-14) */
-  .times-toggle{display:flex;justify-content:center;margin:18px 0 0}
-  .times-toggle label{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer;user-select:none}
-  .times-toggle input{accent-color:#5c6933;width:17px;height:17px;margin:0;cursor:pointer}
+  /* day and time tag on a saved place, when the trip's owner shares them (share_times; Jeff, 2026-12-14) */
   .stop .items .t{flex:none;font-size:.74rem;font-weight:800;color:var(--green);border:1px solid rgba(92,105,51,.45);padding:1px 6px;white-space:nowrap}
   .stop{align-items:flex-start}
   .stop .num{margin-top:2px}
@@ -116,9 +113,6 @@
       <p class="byline">Shared by <strong id="trip-owner">a Roamer</strong> on Never Roam Alone</p>
       <p class="dates" id="trip-dates" hidden></p>
     </div>
-    <div class="times-toggle" id="times-toggle" hidden>
-      <label><input type="checkbox" id="times-on"> Show days and times</label>
-    </div>
     <ol class="stops" id="trip-stops"></ol>
 
     <div class="join">
@@ -165,10 +159,9 @@
 
   /* what each saved item is called (same words as the itinerary page) */
   const ITEM_LABEL = { landmark:"Landmark", daytrip:"Day trip", eat:"Place to eat", cafes:"Coffee & takeaway", bars:"Place to drink", stay:"Place to stay" };
-  /* optional day and time per saved place, shown only when the viewer ticks the box */
-  const TIMES_KEY = "nra_trip_times";
+  /* optional day and time per saved place: shown only when the trip's owner turned on
+     "Show my days and times" (get_shared_trip sends none otherwise) */
   let showTimes = false;
-  try{ showTimes = localStorage.getItem(TIMES_KEY) === "1"; }catch(e){}
   const dayLabel = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", timeZone:"UTC" });
   const timeLabel = t => { if (!t) return ""; const [h, m] = String(t).split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2,"0")} ${h < 12 ? "AM" : "PM"}`; };
   function itemsHTML(items){
@@ -200,15 +193,7 @@
       $("trip-dates").hidden = false;
     }
 
-    /* the checkbox only shows when at least one saved place has a day */
-    const anyTimes = stops.some(s => (s.items || []).some(x => x.visit_date));
-    $("times-toggle").hidden = !anyTimes;
-    $("times-on").checked = showTimes;
-    $("times-on").onchange = () => {
-      showTimes = $("times-on").checked;
-      try{ localStorage.setItem(TIMES_KEY, showTimes ? "1" : "0"); }catch(e){}
-      render(trip);
-    };
+    showTimes = trip.show_times === true;
 
     const ol = $("trip-stops");
     ol.innerHTML = stops.map((s, i) => {
