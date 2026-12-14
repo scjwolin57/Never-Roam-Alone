@@ -1540,7 +1540,7 @@
         </div>
         <div class="ig-actions">
           <button class="ig-share" type="button" data-share="${esc(String(it.id))}" title="Send this trip's itinerary to someone">📤 Share trip</button>
-          ${shareOK ? `<span class="ig-public-wrap">
+          ${(shareOK && type !== "past") ? `<span class="ig-public-wrap">
             <button class="ig-public${it.is_public ? " on" : ""}" type="button" data-public="${esc(String(it.id))}"
               title="${it.is_public ? "Shown in “Roamers in town” on the city pages on this route — tap to make private" : "Show this trip in “Roamers in town” on the city pages on your route"}">${it.is_public ? "✅ Public" : "🌍 Make public"}</button>
             <button class="ig-info-btn" type="button" data-public-info aria-label="What does making a trip public do?" title="What does this do?">i</button>
