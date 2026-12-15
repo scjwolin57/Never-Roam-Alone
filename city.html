@@ -205,17 +205,6 @@
   .temp-bar{height:100%;border-radius:4px;transition:width .4s ease}
 
   /* Currency card + converter */
-  .card-accept{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-top:10px;padding:10px 14px;
-    background:var(--sand);border-radius:12px}
-  .card-accept .ca-icon{flex-shrink:0;display:inline-flex;color:var(--green)}
-  .card-accept .ca-text{flex:1 1 220px;min-width:0;font-size:.92rem;line-height:1.3}
-  .card-accept .ca-pct{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.15rem}
-  .card-accept .ca-label{color:var(--muted)}
-  .card-accept .ca-word{font-weight:700}
-  .card-accept .ca-bar-track{flex:1 1 120px;min-width:90px;height:7px;background:#e7e0d2;border-radius:4px;overflow:hidden}
-  .card-accept .ca-bar{height:100%;border-radius:4px;transition:width .4s ease}
-  .cur-grid{display:grid;grid-template-columns:120px 1fr;gap:18px;margin-top:10px;align-items:stretch;min-width:0}
-  .cur-grid > *{min-width:0}
 
   /* Cost cards */
   .cost-card{display:flex;flex-direction:column;min-width:0}
@@ -742,48 +731,46 @@
   .atm-tips b{font-weight:700}
   .atm-foot{margin-top:20px;font-size:.78rem;color:var(--muted);font-style:italic;
     border-top:1px solid rgba(0,0,0,.08);padding-top:12px}
-  .cur-local{background:var(--sand);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center}
-  .cur-symbol{font-family:'Fraunces',Georgia,serif;font-size:1.6rem;line-height:1;color:var(--green)}
-  .cur-code{font-weight:700;letter-spacing:.06em;margin-top:5px;font-size:.9rem}
-  .cur-name{color:var(--muted);font-size:.76rem;margin-top:1px;line-height:1.25}
-  .cur-conv{display:flex;flex-direction:column;justify-content:center;gap:8px}
-  .conv-col{display:flex;flex-direction:column;gap:3px;flex:1;min-width:150px}
-  .conv-label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-  .conv-mid{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;align-self:flex-end}
-  .conv-sub{font-size:.74rem;color:var(--muted);font-weight:600;text-align:center}
-  /* highlighted: the switch that turns every cost on the page into the chosen currency */
-  .csnap-toggle.conv-currency-toggle{font-size:.92rem;font-weight:700;background:rgba(92,105,51,.12);
-    border:1.5px solid var(--green);border-left-width:5px;padding:9px 12px;align-self:stretch}
-  .csnap-toggle.conv-currency-toggle input{width:19px;height:19px}
-  .cost-snapshot{display:block;margin-top:18px}
-  .csnap-box{background:var(--sand);border-radius:12px;padding:16px 18px;width:100%;box-sizing:border-box}
-  .csnap-toggles{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
-  .csnap-vote-row{display:flex;justify-content:flex-end;margin-top:10px}
-  .csnap-toggle{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink);cursor:pointer}
-  .csnap-toggle input{width:17px;height:17px;flex-shrink:0;margin:0;cursor:pointer;accent-color:var(--green);
-    border:1.5px solid rgba(63,81,56,.4);border-radius:0;background:#fff}
-  .csnap-toggle input:hover{border-color:var(--green)}
-  .csnap-toggle input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-  .csnap-toggle-disabled{color:var(--muted);cursor:not-allowed;opacity:.6}
-  .csnap-toggle-disabled input{cursor:not-allowed;accent-color:var(--muted)}
-  .csnap-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .csnap-k{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-  .csnap-persons{font-size:.7rem;font-weight:600;color:var(--muted);font-style:italic}
-  .csnap-afford-label{font-size:1rem;font-weight:700;color:var(--muted);margin-left:auto;padding-right:.35rem}
-  .csnap-tier{font-family:'Fraunces',Georgia,serif;font-size:1.15rem;font-weight:700;letter-spacing:.02em;margin-left:auto}
+  /* Cost, currency and converter card, layout B (Jeff, 2026-12-15): "What a day costs" on the
+     left, "Money basics" and "Converter" on the right; one column from 820px down. */
+  .cc-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin-top:6px}
+  .cc-cols > *{min-width:0}
+  .cc-col-money{border-left:1px solid rgba(43,36,23,.14);padding-left:24px}
+  .cc-cols:has(#cost-snapshot:empty){grid-template-columns:1fr}
+  .cc-cols:has(#cost-snapshot:empty) .cc-col-money{border-left:none;padding-left:0}
+  .cc-sec + .cc-sec{border-top:1px solid rgba(43,36,23,.14);margin-top:16px;padding-top:14px}
+  .cc-sh{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin:0 0 10px;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+  .cc-sh small{font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted);font-size:.8rem;font-style:italic}
+  .cc-aff{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px}
+  .cc-dollars{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.5rem;letter-spacing:.04em;line-height:1}
   .csnap-dim{color:rgba(0,0,0,.18)}
-  .csnap-word{font-size:.82rem;font-weight:700}
-  .csnap-days{display:flex;gap:8px;margin-top:10px}
-  .csnap-day{flex:1;text-align:center;background:#fff;border-radius:9px;padding:8px 4px}
-  .csnap-day-budget{background:rgba(63,81,56,.14)}
-  .csnap-day-mid{background:rgba(184,134,11,.16)}
-  .csnap-day-high{background:rgba(168,72,42,.14)}
-  .csnap-day .cd-k{display:block;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-  .csnap-day .cd-v{display:block;font-size:.98rem;font-weight:700;margin-top:3px;color:var(--green)}
-  @media(max-width:400px){.csnap-days{flex-direction:column;gap:6px}
-    .csnap-day{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left;padding:7px 12px}
-    .csnap-day .cd-v{margin-top:0;text-align:right}}
-  .conv-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .cc-word{font-weight:800;font-size:1rem}
+  .cc-scale{color:var(--muted);font-size:.82rem}
+  .cc-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cc-tier{background:rgba(92,105,51,.08);border:1px solid rgba(92,105,51,.22);padding:10px 6px;text-align:center;min-width:0}
+  .cc-tier-mid{background:rgba(92,105,51,.16);border-color:rgba(92,105,51,.45)}
+  .cc-tier .k{display:block;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .cc-tier .v{display:block;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.35rem;color:var(--ink);margin-top:2px;overflow-wrap:anywhere}
+  .cc-inc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px}
+  .cc-inc-k{font-weight:800;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+  .cc-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,23,.3);padding:5px 9px;background:#fff;cursor:pointer;font-size:.84rem;font-weight:600;color:var(--ink)}
+  .cc-chip:has(input:checked){border-color:var(--green);background:rgba(92,105,51,.1);color:var(--green)}
+  .cc-chip input{width:15px;height:15px;margin:0;flex:none;cursor:pointer;accent-color:var(--green)}
+  .cc-chip-off{color:var(--muted);cursor:not-allowed;opacity:.6}
+  .cc-chip-off input{cursor:not-allowed}
+  .cc-rate{margin-top:14px;padding-top:12px;border-top:1px solid rgba(43,36,23,.1)}
+  .cc-vote{justify-content:flex-start}
+  .cc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .cc-ft{background:rgba(43,36,23,.04);border:1px solid rgba(43,36,23,.12);padding:10px 12px;min-width:0}
+  .cc-ft .k{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .cc-ft .v{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.2rem;color:var(--ink);margin-top:2px;line-height:1.2}
+  .cc-sym{color:var(--green)}
+  .cc-ft .s{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .cc-bar{height:6px;background:#e7e0d2;margin-top:6px}
+  .cc-bar i{display:block;height:100%}
+  .cc-show{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.88rem;font-weight:600;color:var(--ink);cursor:pointer}
+  .cc-show input{accent-color:var(--green);width:17px;height:17px;margin:0;flex:none;cursor:pointer}
+  .conv-row{display:grid;grid-template-columns:minmax(0,.75fr) auto minmax(0,1.25fr);align-items:center;gap:8px}
   .conv-field{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid rgba(63,81,56,.22);
     border-radius:12px;padding:7px 12px;overflow:hidden}
   .conv-field:focus-within{border-color:var(--green)}
@@ -803,9 +790,9 @@
   .conv-swap:hover{background:var(--coral)}
   .conv-swap:active{transform:rotate(180deg)}
   .conv-swap svg{display:block}
-  .conv-rate{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.25;white-space:nowrap}
+  .conv-rate{font-size:.78rem;color:var(--muted);line-height:1.4;margin-top:6px}
   .conv-rate b{color:var(--ink)}
-  .conv-rate .src{display:block;font-size:.64rem;opacity:.8;white-space:normal}
+  .conv-rate .src{opacity:.9}
   .conv-rate .src a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
   /* Neighborhood guide */
@@ -1113,10 +1100,9 @@
     .temp-row:nth-child(2n){padding-left:14px;border-left:1px solid rgba(0,0,0,.07)}
     .temp-row:last-child{border-bottom:none}
     .tiles{grid-template-columns:1fr}
-    .cur-grid{grid-template-columns:1fr}
-    .cur-local{flex-direction:row;align-items:baseline;gap:8px;padding:8px 12px;flex-wrap:wrap}
-    .cur-symbol{font-size:1.3rem}
-    .cur-code{margin-top:0}
+    .cc-cols{grid-template-columns:1fr;gap:0}
+    .cc-col-money{border-left:none;padding-left:0;border-top:1px solid rgba(43,36,23,.14);margin-top:16px;padding-top:14px}
+    .cc-cols:has(#cost-snapshot:empty) .cc-col-money{border-top:none;margin-top:0;padding-top:0}
     .cost-cards-grid{grid-template-columns:repeat(2,1fr)}
     .net-stats{grid-template-columns:repeat(2,1fr)}
   }
@@ -1146,16 +1132,15 @@
     .esim-buy{margin-left:0;margin-top:4px}
 
     /* Currency converter stacks neatly */
-    .conv-row{flex-direction:column;align-items:stretch;gap:6px}
-    .conv-col{flex:none;width:100%;min-width:0}
-    .conv-mid{flex-direction:row;align-self:center;gap:10px}
-    .conv-mid .conv-rate{text-align:left}
-    .conv-field{flex:none;width:100%;min-width:0}
+    .conv-row{grid-template-columns:1fr;gap:6px}
+    .conv-field{min-width:0}
     .cur-head .atm-btn{font-size:.74rem;padding:5px 8px}
-    .csnap-toggle.conv-currency-toggle{font-size:.86rem}
     .conv-field select{max-width:100%}
-    .conv-eq{text-align:center}
-    .conv-swap{align-self:center}
+    .conv-swap{justify-self:center;transform:rotate(90deg)}
+    .conv-swap:active{transform:rotate(270deg)}
+    .cc-tier{padding:8px 3px}
+    .cc-tier .k{font-size:.58rem;letter-spacing:.03em}
+    .cc-tier .v{font-size:1.08rem}
 
     /* Neighborhood cards */
     .hood-hero{height:200px}
