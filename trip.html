@@ -51,6 +51,10 @@
   .stop .items a.dir{font-size:.74rem;color:var(--green);text-decoration:none;white-space:nowrap}
   .stop .items a.dir::after{content:" \2192"}
   .stop .items a.dir:hover{color:var(--coral);text-decoration:underline}
+  .stop .items a.tours{font-size:.74rem;color:var(--coral);text-decoration:none}
+  .stop .items a.tours::after{content:" \2192"}
+  .stop .items a.tours:hover{text-decoration:underline}
+  .tour-aff{color:var(--muted);font-size:.74rem;line-height:1.45;margin:12px 0 0}
   .stop .items .h{color:var(--muted);font-weight:600}
   /* day and time tag on a saved place, when the trip's owner shares them (share_times; Jeff, 2026-12-14) */
   .stop .items .t{flex:none;font-size:.74rem;font-weight:800;color:var(--green);border:1px solid rgba(92,105,51,.45);padding:1px 6px;white-space:nowrap}
@@ -175,13 +179,17 @@
       items = items.map((x, i) => ({ x, i })).sort((a, b) => key(a.x).localeCompare(key(b.x)) || a.i - b.i).map(o => o.x);
     }
     return `<ul class="items">` + items.map(x => {
-      const t = showTimes && x.visit_date ? `<span class="t">${esc(dayLabel(x.visit_date) + (x.visit_time ? " · " + timeLabel(x.visit_time) : ""))}</span>` : "";
+      const stay = x.kind === "place" && x.section === "stay";   // places to stay: check-in and check-out, no time
+      const t = !(showTimes && x.visit_date) ? ""
+        : stay ? `<span class="t">${esc("Check-in " + dayLabel(x.visit_date))}</span>` + (x.visit_end ? `<span class="t">${esc("Check-out " + dayLabel(x.visit_end))}</span>` : "")
+        : `<span class="t">${esc(dayLabel(x.visit_date) + (x.visit_time ? " · " + timeLabel(x.visit_time) : ""))}</span>`;
       const label = ITEM_LABEL[x.kind === "place" ? x.section : x.kind] || "Place";
       const nm = x.map_url ? `<a href="${esc(x.map_url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<b>${esc(x.name)}</b>`;
       const extra = x.kind === "place" && x.hood ? `<span class="h">· ${esc(x.hood)}</span>`
         : (x.kind === "daytrip" && x.section ? `<span class="h">· ${x.section === "half" ? "half day" : "full day"}</span>` : "");
       const dir = window.NRA_directionsHref ? `<a class="dir" href="${esc(NRA_directionsHref(x, city, country))}" target="_blank" rel="noopener" aria-label="Get directions to ${esc(x.name)}">Get directions</a>` : "";
-      return `<li>${t}<span class="k ${esc(x.kind)}">${esc(label)}</span>${nm}${extra}${dir}</li>`;
+      const tourSlot = x.kind === "daytrip" ? `<span class="tour-slot" data-city="${esc(city || "")}" data-trip="${esc(x.name)}"></span>` : "";
+      return `<li>${t}<span class="k ${esc(x.kind)}">${esc(label)}</span>${nm}${extra}${dir}${tourSlot}</li>`;
     }).join("") + `</ul>`;
   }
 
@@ -217,6 +225,21 @@
       </li>`;
     }).join("");
     show("view");
+    fillTours();
+  }
+  /* GetYourGuide link on each saved day trip that has a place page on its city guide (trip-directions.js) */
+  function fillTours(){
+    if (!window.NRA_tripTours) return;
+    document.querySelectorAll(".tour-slot[data-city]").forEach(slot => {
+      NRA_tripTours.load(slot.dataset.city).then(m => {
+        const gyg = (m || {})[String(slot.dataset.trip || "").toLowerCase()];
+        if (!gyg) return;
+        slot.innerHTML = `<a class="tours" href="${esc(NRA_tripTours.href(gyg, "sharedtrip"))}" target="_blank" rel="noopener sponsored">${esc(slot.dataset.trip)} tours on GetYourGuide</a>`;
+        if (!$("tour-aff")){ const p = document.createElement("p"); p.id = "tour-aff"; p.className = "tour-aff";
+          p.textContent = "Tour links open GetYourGuide. They are affiliate links: they cost you nothing extra and help keep Never Roam Alone free.";
+          $("trip-stops").after(p); }
+      });
+    });
   }
 
   async function load(){

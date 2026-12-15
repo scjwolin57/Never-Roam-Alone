@@ -40,6 +40,10 @@ create index if not exists trip_items_itin_idx on public.trip_items (itinerary_i
 alter table public.trip_items add column if not exists visit_date date;
 alter table public.trip_items add column if not exists visit_time time;
 
+-- Places to stay use visit_date as the check-in day and visit_end as the
+-- check-out day, with no time (Jeff, 2026-12-15). Optional, like the rest.
+alter table public.trip_items add column if not exists visit_end date;
+
 -- The trip's owner decides whether people they share the trip with see those
 -- days and times (a checkbox in the city itinerary popup; Jeff, 2026-12-14).
 -- Off by default: the shared page gets no days or times unless it is on.
@@ -87,7 +91,8 @@ as $$
                           'kind', ti.kind, 'name', ti.name, 'section', ti.section,
                           'hood', ti.hood, 'note', ti.note, 'map_url', ti.map_url,
                           'visit_date', case when i.share_times then ti.visit_date end,
-                          'visit_time', case when i.share_times then ti.visit_time end)
+                          'visit_time', case when i.share_times then ti.visit_time end,
+                          'visit_end',  case when i.share_times then ti.visit_end end)
                         order by ti.kind, ti.sort_order, ti.created_at)
                  from public.trip_items ti
                  where ti.itinerary_id = i.id
