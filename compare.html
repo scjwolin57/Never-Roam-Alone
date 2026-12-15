@@ -95,6 +95,14 @@
   .cmp-row .lbl{color:var(--muted);font-size:.85rem}
   .cmp-row .val{text-align:center;font-weight:700;font-size:.98rem}
   .cmp-row .val.win{color:#1d9a6c}
+  .cost-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 14px}
+  .cost-head h3{margin:0}
+  .cur-pick{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);font-weight:600}
+  .cur-pick select{font-family:inherit;font-size:.85rem;padding:6px 8px;border-radius:3px;border:1.5px solid rgba(63,81,56,.3);
+    background:#fff;color:var(--ink);max-width:100%}
+  .cur-pick select:focus{outline:none;border-color:var(--green)}
+  .cur-note{font-size:.74rem;color:var(--muted);text-align:right;margin:8px 0 0}
+  .cur-note a{color:var(--teal);font-weight:600}
   .cmp-row .val small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;margin-top:2px}
 
   .bar-wrap{width:100%;background:rgba(0,0,0,.06);border-radius:3px;height:8px;margin-top:5px;overflow:hidden}
@@ -193,8 +201,14 @@
     </div>
 
     <div class="cmp-card">
-      <h3>Typical daily costs (USD, mid-range)</h3>
+      <div class="cost-head">
+        <h3>Typical daily costs (mid-range)</h3>
+        <label class="cur-pick">Currency
+          <select id="costCur" disabled title="Loading today's rates…"><option value="USD" selected>USD · US Dollar</option></select>
+        </label>
+      </div>
       <div id="rowCosts"></div>
+      <p class="cur-note" id="curNote" hidden></p>
     </div>
 
     <div class="cmp-card">
@@ -2830,7 +2844,7 @@ const CITY_WALK = {
 function walkInfo(s) {
   if (s >= 90) return {c:"#1d9a6c", w:"Walker's paradise"};
   if (s >= 70) return {c:"#1d9a6c", w:"Very walkable"};
-  if (s >= 50) return {c:"#e0a800", w:"Somewhat walkable"};
+  if (s >= 50) return {c:"#a86b00", w:"Somewhat walkable"};
   return {c:"#b5492c", w:"Car-dependent"};
 }
 const CITY_SAFETY = {
@@ -3610,7 +3624,7 @@ const CITY_SAFETY = {
 function safetyColor(s) {
   if (s >= 80) return "#1d9a6c"; // 80–100  green
   if (s >= 60) return "#7cb342"; // 60–79   yellow-green
-  if (s >= 40) return "#e0a800"; // 40–59   yellow
+  if (s >= 40) return "#a86b00"; // 40–59   yellow
   if (s >= 20) return "#fd7e14"; // 20–39   orange
   return "#e01010";              // 0–19    bright red
 }
@@ -3619,7 +3633,7 @@ function safetyColor(s) {
 function crimeColor(s) {
   if (s <= 19) return "#1d9a6c"; // 0–19    green
   if (s <= 39) return "#7cb342"; // 20–39   yellow-green
-  if (s <= 59) return "#e0a800"; // 40–59   yellow
+  if (s <= 59) return "#a86b00"; // 40–59   yellow
   if (s <= 79) return "#fd7e14"; // 60–79   orange
   return "#e01010";              // 80–100  bright red
 }
@@ -3649,13 +3663,15 @@ const COUNTRIES = [
 ];
 
 /* ---- Small helpers shared with city.html (temp colors, season names, walk/safety scales) ---- */
+/* Same cold-to-hot scale as the city guide, darkened so each band reads as text on the parchment card
+   (the pale yellow, mint and lime were unreadable; Jeff, 2026-12-15). */
 function tempColor(f) {
-  if (f <= 35)  return '#74b9ff';
-  if (f <= 50)  return '#55efc4';
-  if (f <= 65)  return '#a8e063';
-  if (f <= 78)  return '#ffeaa7';
-  if (f <= 90)  return '#fd9644';
-  return '#e55039';
+  if (f <= 35)  return '#2f6fb3'; /* cold blue   */
+  if (f <= 50)  return '#16806a'; /* cool teal   */
+  if (f <= 65)  return '#4f7f1a'; /* mild green  */
+  if (f <= 78)  return '#a86b00'; /* warm amber  */
+  if (f <= 90)  return '#c8561a'; /* hot orange  */
+  return '#b8322a';               /* very hot red */
 }
 function toCelsius(f) { return Math.round((f - 32) * 5 / 9); }
 function seasonsFor(lat) {
@@ -3665,20 +3681,20 @@ function seasonsFor(lat) {
 function walkInfo(s) {
   if (s >= 90) return {c:"#1d9a6c", w:"Walker's paradise"};
   if (s >= 70) return {c:"#1d9a6c", w:"Very walkable"};
-  if (s >= 50) return {c:"#e0a800", w:"Somewhat walkable"};
+  if (s >= 50) return {c:"#a86b00", w:"Somewhat walkable"};
   return {c:"#b5492c", w:"Car-dependent"};
 }
 function safetyColor(s) {
   if (s >= 80) return "#1d9a6c";
   if (s >= 60) return "#7cb342";
-  if (s >= 40) return "#e0a800";
+  if (s >= 40) return "#a86b00";
   if (s >= 20) return "#fd7e14";
   return "#e01010";
 }
 function crimeColor(s) {
   if (s <= 19) return "#1d9a6c";
   if (s <= 39) return "#7cb342";
-  if (s <= 59) return "#e0a800";
+  if (s <= 59) return "#a86b00";
   if (s <= 79) return "#fd7e14";
   return "#e01010";
 }
@@ -3716,6 +3732,43 @@ function winClass(val, otherVal, higherIsBetter){
   return better ? "win" : "";
 }
 
+/* ---- Costs card currency: figures are stored in USD; the dropdown shows them in another currency at
+   today's rate from our own netlify/functions/fx-rates.js (CDN-cached 12 hours; their terms ask for the
+   "Rates By Exchange Rate API" credit, shown under the card whenever a converted figure is on screen).
+   No rates, no conversion: the dropdown stays on USD. ---- */
+const COST_CURS = ["USD","EUR","GBP","CAD","AUD","NZD","JPY","CNY","HKD","SGD","KRW","INR","THB","MXN","BRL",
+  "CHF","SEK","NOK","DKK","PLN","CZK","HUF","TRY","AED","ZAR","ILS","PHP","IDR","MYR","VND","COP","ARS","CLP","PEN","EGP","MAD"];
+let FX = null, costCur = "USD";
+function costMoney(usd){
+  if (costCur === "USD" || !FX || !FX[costCur]) return "$" + usd;
+  const v = usd * FX[costCur];
+  try {
+    return new Intl.NumberFormat(undefined, {style:"currency", currency:costCur, currencyDisplay:"narrowSymbol",
+      maximumFractionDigits: v >= 100 ? 0 : (v >= 10 ? 0 : 2)}).format(v);
+  } catch(e){ return costCur + " " + Math.round(v).toLocaleString(); }
+}
+(function(){
+  const sel = document.getElementById("costCur"), note = document.getElementById("curNote");
+  let names = null;
+  try { names = new Intl.DisplayNames(undefined, {type:"currency"}); } catch(e){}
+  function showNote(){
+    note.hidden = costCur === "USD";
+    if (!note.hidden) note.innerHTML = "Converted from US dollars at today's rate · " +
+      '<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>';
+  }
+  fetch("/.netlify/functions/fx-rates")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      if (!d || d.result !== "success" || !d.rates) return;
+      FX = d.rates;
+      sel.innerHTML = COST_CURS.filter(c => FX[c]).map(c =>
+        '<option value="'+c+'"'+(c==="USD"?" selected":"")+'>'+c+(names ? " · "+names.of(c) : "")+'</option>').join("");
+      sel.disabled = false; sel.title = "";
+    })
+    .catch(() => { sel.title = "Today's rates could not be loaded; costs are shown in USD."; });
+  sel.addEventListener("change", () => { costCur = sel.value; showNote(); renderCompare(); });
+})();
+
 function renderCompare(){
   const a = cityByName(selA.value), b = cityByName(selB.value);
   const wrap = document.getElementById("cmpWrap");
@@ -3746,8 +3799,8 @@ function renderCompare(){
     const va = ca[key], vb = cb[key];
     if(va==null || vb==null) return "";
     return '<div class="cmp-row"><div class="lbl">'+label+'</div>' +
-      '<div class="val '+winClass(va,vb,false)+'">$'+va+'</div>' +
-      '<div class="val '+winClass(vb,va,false)+'">$'+vb+'</div></div>';
+      '<div class="val '+winClass(va,vb,false)+'">'+costMoney(va)+'</div>' +
+      '<div class="val '+winClass(vb,va,false)+'">'+costMoney(vb)+'</div></div>';
   }
   document.getElementById("rowCosts").innerHTML =
     costRow("Hotel / night (mid-range)","hotel") +
