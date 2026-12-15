@@ -1881,7 +1881,8 @@ function buildAdvisoryBanner(c, cityAdv){
   const _coordStr = (typeof c.lat==="number" && typeof c.lng==="number")
     ? `${Math.abs(c.lat).toFixed(4)}\u00b0 ${c.lat>=0?"N":"S"} \u00b7 ${Math.abs(c.lng).toFixed(4)}\u00b0 ${c.lng>=0?"E":"W"}` : "";
   const _coordsLine = _coordStr ? `<p class="coords">${_coordStr}</p>` : "";
-  const plate = (n,label) => `<div class="plate" data-plate-id="${n}"><svg class="cx"><use href="#compass"/></svg><button type="button" class="plate-toggle" aria-expanded="true">Hide</button><span class="tag"><b>Plate ${n}</b> \u00b7 ${label}</span><span class="dotline"></span></div>`;
+  /* Section dividers read "Chapter NN · <label>" (was "Plate", Jeff 2026-12-14); the id lets the section bar jump to it */
+  const plate = (n,label) => `<div class="plate" id="sec-${n}" data-plate-id="${n}" data-plate-label="${label}"><svg class="cx"><use href="#compass"/></svg><button type="button" class="plate-toggle" aria-expanded="true">Hide</button><span class="tag"><b>Chapter ${n}</b> \u00b7 ${label}</span><span class="dotline"></span></div>`;
   content.innerHTML = `
     <div class="hero" style="background-image:url('${hero}')">
       ${heroPh && heroPh.page ? `<span class="hero-credit">Photo: <a href="${heroPh.page}" target="_blank" rel="noopener">${heroPh.credit ? heroPh.credit : /pexels\.com/.test(heroPh.page) ? "Pexels" : /unsplash\.com/.test(heroPh.page) ? "Unsplash" : "Wikimedia Commons"}</a></span>` : ""}
@@ -2108,6 +2109,40 @@ function buildAdvisoryBanner(c, cityAdv){
       toggle.setAttribute("aria-expanded", String(!hidden));
     });
   });
+
+  /* ---------- Section bar (Jeff, 2026-12-14, option A) ----------
+     A row of "NN Label" boxes under the hero buttons, one per chapter divider. It sticks under the
+     site header while scrolling; the box of the chapter in view turns green (and scrolls into view
+     inside the bar on phones, where the row scrolls sideways on its own, never the page). */
+  (function sectionBar(){
+    const plates = [...document.querySelectorAll(".plate[data-plate-id]")];
+    const anchor = document.querySelector(".hero-back-bar");
+    if (!plates.length || !anchor) return;
+    const hdr = document.querySelector("header.nav");
+    const setOff = () => document.documentElement.style.setProperty("--hdr-h", (hdr ? hdr.offsetHeight : 0) + "px");
+    setOff(); window.addEventListener("resize", setOff);
+    const bar = document.createElement("nav"); bar.className = "sec-nav"; bar.setAttribute("aria-label", "Sections of this guide");
+    bar.innerHTML = `<div class="sec-nav-in">${plates.map(p => `<a href="#${p.id}" data-id="${p.id}"><b>${p.dataset.plateId}</b> ${p.dataset.plateLabel}</a>`).join("")}</div>`;
+    anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    const inner = bar.firstElementChild;
+    bar.addEventListener("click", e => {
+      const a = e.target.closest("a[data-id]"); if (!a) return; e.preventDefault();
+      const el = document.getElementById(a.dataset.id); if (!el) return;
+      const off = (hdr ? hdr.offsetHeight : 0) + bar.offsetHeight + 10;
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - off, behavior: "smooth" });
+    });
+    let current = "";
+    const mark = () => {
+      const line = (hdr ? hdr.offsetHeight : 0) + bar.offsetHeight + window.innerHeight * .25;
+      let id = ""; plates.forEach(p => { if (p.getBoundingClientRect().top < line) id = p.id; });
+      if (id === current) return; current = id;
+      bar.querySelectorAll("a").forEach(a => {
+        const on = a.dataset.id === id; a.classList.toggle("on", on);
+        if (on) inner.scrollTo({ left: a.offsetLeft - 16, behavior: "smooth" });
+      });
+    };
+    window.addEventListener("scroll", mark, { passive: true }); mark();
+  })();
 
   /* ---------- Roamers in town (left of the events calendar) ----------
      Shows travelers who shared a public trip that includes this city
