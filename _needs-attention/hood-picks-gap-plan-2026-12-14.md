@@ -63,3 +63,18 @@ How should December's 1,000 free calls be used?
   thin keeps move to January.
 - **C:** pay for the rest of the first phase (about $285 more than the free calls) so the itinerary builder has
   meals in every 500,000+ guide sooner. Needs your yes and a billing check first.
+
+## Update, end of 2026-12-14 (batch 8 name searches and batch 9 loaded)
+
+Loaded today: 14 picks in 5 batch-8 cities (6576c902) and 436 picks in the 25 batch-9 cities (b1933772). No paid Google call.
+
+Correction to the plan above: Google gives 1,000 free calls a month **per SKU** (Text Search and Nearby Search apart), seen in Jeff's billing report by SKU. Text Search is the limit: one full 25-city batch a month fits the free calls (batch 9 used 851 text, 285 nearby). At that pace the 151 remaining first-phase guides take about 6 more months; the outside-first-phase guides would follow.
+
+### Questions for Jeff
+1. **ZOHO (Guatemala City, party, Zona 9): keep or leave out?** The bar safety check found an armed attack at its door on 2026-11-20 with four dead (Emisoras Unidas, 2026-11-23), and a 2022 police raid for staying open past legal hours. The safety rules only count overcharging, forced fees, drink spiking and hostess service, and none of those were found. It is held out for now, so Zona 9's party slot shows "Picks coming soon".
+2. **One brand in two neighborhoods:** てらにし珈琲店 (Hiroshima coffee) and La Panadería (San Antonio bakery) each fill a slot in two neighborhoods with two different branches. No rule forbids it (same as El Mono Bandido in Bogotá). Keep both, or one per city?
+3. **SerpApi test:** still waiting on a yes to use about 60 of the 83 free SerpApi searches left this month (shared with the hotel pilot).
+
+### Decisions to log (decisions.md is held by the hotel session; add these when it is free)
+- 2026-12-14: Google free calls counted per SKU, 1,000 each a month; `fetch_rank.py` stops each at 1,000.
+- 2026-12-14: Sharjah treated as alcohol-free for bar picks (emirate bans alcohol): cafe / hangout / mocktail.
