@@ -103,6 +103,30 @@
   .cur-pick select:focus{outline:none;border-color:var(--green)}
   .cur-note{font-size:.74rem;color:var(--muted);text-align:right;margin:8px 0 0}
   .cur-note a{color:var(--teal);font-weight:600}
+  .trip-ctrls{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1.3fr);gap:14px 18px;align-items:end;margin:0 0 12px}
+  .tc-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .tc-field > label,.tc-lbl{font-size:.8rem;font-weight:600;color:var(--muted)}
+  .tc-from .ac-list li{display:flex;justify-content:space-between;gap:10px}
+  .tc-from .ac-code{font-weight:700;color:var(--green);font-size:.8rem}
+  .tc-stepper{display:flex;align-items:stretch}
+  .tc-stepper button{width:40px;border:1.5px solid rgba(63,81,56,.3);background:#fff;color:var(--green);font-size:1.15rem;font-weight:700;cursor:pointer;border-radius:3px;font-family:inherit}
+  .tc-stepper button:hover{background:rgba(63,81,56,.08)}
+  .tc-stepper input{width:58px;text-align:center;font-family:inherit;font-size:.95rem;font-weight:700;border:1.5px solid rgba(63,81,56,.3);border-left:none;border-right:none;background:#fff;color:var(--ink);-moz-appearance:textfield}
+  .tc-stepper input::-webkit-outer-spin-button,.tc-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .tc-tiers{display:flex;flex-wrap:wrap;gap:6px}
+  .tc-tiers label{display:flex;align-items:center;gap:5px;font-size:.84rem;font-weight:600;padding:7px 10px;border:1.5px solid rgba(63,81,56,.3);background:#fff;border-radius:3px;cursor:pointer}
+  .tc-tiers label:has(input:checked){border-color:var(--green);background:var(--green);color:#fff}
+  .tc-tiers label{position:relative}
+  .tc-tiers input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .tc-tiers label:has(input:focus-visible){outline:2px solid var(--coral);outline-offset:2px}
+  .trip-note{font-size:.74rem;color:var(--muted);margin:8px 0 0}
+  .trip-note a{color:var(--teal);font-weight:600}
+  .est-tag,.live-tag{display:inline-block;font-style:normal;font-size:.62rem;font-weight:700;padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle}
+  .est-tag{background:rgba(63,81,56,.12);color:var(--muted)}
+  .live-tag{background:#1f8f4e;color:#fff}
+  .cmp-row .val a.tc-search-link{font-size:.72rem;font-weight:600;color:var(--teal)}
+  @media (max-width:760px){ .trip-ctrls{grid-template-columns:1fr auto} .tc-from{grid-column:1 / -1} }
+  @media (max-width:420px){ .trip-ctrls{grid-template-columns:1fr} }
   .cmp-row .val small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;margin-top:2px}
 
   .bar-wrap{width:100%;background:rgba(0,0,0,.06);border-radius:3px;height:8px;margin-top:5px;overflow:hidden}
@@ -211,6 +235,34 @@
       <p class="cur-note" id="curNote" hidden></p>
     </div>
 
+    <div class="cmp-card" id="tripCard">
+      <h3>Trip cost per person</h3>
+      <div class="trip-ctrls">
+        <div class="tc-field tc-from">
+          <label for="tripFrom">Traveling from</label>
+          <div class="pick-search"><input type="search" id="tripFrom" placeholder="City or airport code" autocomplete="off"><ul class="ac-list" id="tripFromList" hidden></ul></div>
+        </div>
+        <div class="tc-field">
+          <label for="tripDays">Days</label>
+          <div class="tc-stepper">
+            <button type="button" id="daysMinus" aria-label="One day fewer">&minus;</button>
+            <input type="number" id="tripDays" min="1" max="90" value="7" inputmode="numeric">
+            <button type="button" id="daysPlus" aria-label="One day more">+</button>
+          </div>
+        </div>
+        <div class="tc-field">
+          <span class="tc-lbl" id="tierLbl">Budget tier</span>
+          <div class="tc-tiers" role="radiogroup" aria-labelledby="tierLbl">
+            <label><input type="radio" name="tripTier" value="b"> Budget</label>
+            <label><input type="radio" name="tripTier" value="m" checked> Mid-range</label>
+            <label><input type="radio" name="tripTier" value="h"> High-end</label>
+          </div>
+        </div>
+      </div>
+      <div id="rowTrip"></div>
+      <p class="trip-note" id="tripNote"></p>
+    </div>
+
     <div class="cmp-card">
       <h3>Weather by season</h3>
       <div id="rowWeather"></div>
@@ -240,6 +292,11 @@
 
 <footer data-site-footer></footer>
 
+<script src="iso-countries.js"></script>
+<script src="destinations.js"></script>
+<script src="cost-estimator.js"></script>
+<script src="transport.js"></script>
+<script src="city-routes.js" defer></script>
 <script>
 const CITIES = [
   {"city":"Aachen","country":"Germany","visitors":0.15,"est":true,"pop":"261K","lat":50.7756,"lng":6.0836,"tagline":"Charlemagne's cathedral capital on Germany's tri-border corner with Belgium and the Netherlands.","temps":{"q1":40,"q2":55,"q3":64,"q4":46},"langs":[{"l":"German","p":99},{"l":"English","p":55},{"l":"Dutch","p":15},{"l":"French","p":15}]},
@@ -3740,12 +3797,13 @@ const COST_CURS = ["USD","EUR","GBP","CAD","AUD","NZD","JPY","CNY","HKD","SGD","
   "CHF","SEK","NOK","DKK","PLN","CZK","HUF","TRY","AED","ZAR","ILS","PHP","IDR","MYR","VND","COP","ARS","CLP","PEN","EGP","MAD"];
 let FX = null, costCur = "USD";
 function costMoney(usd){
-  if (costCur === "USD" || !FX || !FX[costCur]) return "$" + usd;
-  const v = usd * FX[costCur];
+  const cur = (costCur !== "USD" && FX && FX[costCur]) ? costCur : "USD";
+  const v = usd * (cur === "USD" ? 1 : FX[cur]);
   try {
-    return new Intl.NumberFormat(undefined, {style:"currency", currency:costCur, currencyDisplay:"narrowSymbol",
-      maximumFractionDigits: v >= 100 ? 0 : (v >= 10 ? 0 : 2)}).format(v);
-  } catch(e){ return costCur + " " + Math.round(v).toLocaleString(); }
+    const whole = v >= 10 || Number.isInteger(v);
+    return new Intl.NumberFormat("en-US", {style:"currency", currency:cur, currencyDisplay:"narrowSymbol",
+      minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2}).format(v);
+  } catch(e){ return cur + " " + Math.round(v).toLocaleString(); }
 }
 (function(){
   const sel = document.getElementById("costCur"), note = document.getElementById("curNote");
@@ -3767,6 +3825,157 @@ function costMoney(usd){
     })
     .catch(() => { sel.title = "Today's rates could not be loaded; costs are shown in USD."; });
   sel.addEventListener("change", () => { costCur = sel.value; showNote(); renderCompare(); });
+})();
+
+/* ---- Trip cost per person: getting there from an origin + N days at a budget tier ----
+   Nothing here is a new figure. Getting there is the Destination Finder's engine (transport.js:
+   cheapest workable mode, distance-based estimates labelled "est.", a real fare labelled "live"
+   from the SerpApi proxy when an airport is picked, round trip modelled as 2x one way, as on the
+   finder). Days are the city guide's Daily Cost Estimator (cost-estimator.js, per person with two
+   sharing a room, alcohol and activities on, as the guide's defaults), taken at the chosen tier. ---- */
+const DEST_BY_CITY = {};
+(window.NRA_DESTINATIONS || []).forEach(d => { DEST_BY_CITY[d.city] = d; });
+let tripOrigin = null;
+function tripDays(){ const n = parseInt(document.getElementById("tripDays").value, 10); return Math.min(90, Math.max(1, n || 1)); }
+function tripTier(){ return (document.querySelector('input[name="tripTier"]:checked') || {}).value || "m"; }
+const MODE_WORD = {plane:"plane", train:"train", bus:"bus", car:"car", boat:"ferry"};
+function getThere(c){
+  if (!tripOrigin || !window.NRA_TRANSPORT) return null;
+  const d = DEST_BY_CITY[c.city]; if (!d) return null;
+  if (tripOrigin.city && tripOrigin.city.toLowerCase() === c.city.toLowerCase()) return {home:true};
+  const cmp = NRA_TRANSPORT.compareModes(tripOrigin, d);
+  cmp.modes.forEach(x => {
+    if (x.mode !== "plane") return;
+    const lp = NRA_TRANSPORT.flightPriceFor(c.city);
+    if (lp != null){ x.live = true; x.cost = lp; }   // no dates: a one-way fare, as on the finder
+  });
+  cmp.modes.sort((p,q) => p.cost - q.cost);
+  const m = cmp.modes[0];
+  return m ? {mode:m.mode, live:!!m.live, rt:m.cost * 2, km:cmp.km} : {none:true, km:cmp.km};
+}
+function gFlights(c){
+  const code = tripOrigin && (tripOrigin.code || "").split(",")[0];
+  const from = code || (tripOrigin && tripOrigin.city) || "";
+  return "https://www.google.com/travel/flights?q=" + encodeURIComponent("Flights from " + from + " to " + c.city);
+}
+function renderTrip(a, b){
+  const el = document.getElementById("rowTrip"), note = document.getElementById("tripNote");
+  if (!a || !b) return;
+  const days = tripDays(), tier = tripTier();
+  const tierWord = {b:"budget", m:"mid-range", h:"high-end"}[tier];
+  const da = DEST_BY_CITY[a.city], db = DEST_BY_CITY[b.city];
+  const pa = da && NRA_COST.perPerson(da, {travelers:2}), pb = db && NRA_COST.perPerson(db, {travelers:2});   // the city guide default: two sharing a room
+  const sa = pa ? pa[tier] * days : null, sb = pb ? pb[tier] * days : null;
+  const ga = getThere(a), gb = getThere(b);
+  const cell = (v, other) => v == null ? '<div class="val">–</div>'
+    : '<div class="val '+(other == null ? "" : winClass(Math.round(v), Math.round(other), false))+'">'+costMoney(Math.round(v))+'</div>';
+  function thereCell(g, c, other){
+    if (!tripOrigin) return '<div class="val"><small>Enter where you are traveling from</small></div>';
+    if (!g) return '<div class="val">–</div>';
+    if (g.home) return '<div class="val">'+costMoney(0)+'<small>You are already there</small></div>';
+    if (g.none) return '<div class="val">–<small>No route found</small></div>';
+    const tag = g.live ? '<em class="live-tag">live</em>' : '<em class="est-tag">est.</em>';
+    const link = g.mode === "plane" ? ' &middot; <a class="tc-search-link" href="'+gFlights(c)+'" target="_blank" rel="noopener">Search flights</a>' : "";
+    return '<div class="val '+(other && other.rt != null ? winClass(Math.round(g.rt), Math.round(other.rt), false) : "")+'">'+costMoney(Math.round(g.rt))+tag +
+      '<small>Round trip by '+MODE_WORD[g.mode]+link+'</small></div>';
+  }
+  const rtA = ga && ga.rt != null ? ga.rt : (ga && ga.home ? 0 : null);
+  const rtB = gb && gb.rt != null ? gb.rt : (gb && gb.home ? 0 : null);
+  const tA = (sa != null && rtA != null) ? sa + rtA : null, tB = (sb != null && rtB != null) ? sb + rtB : null;
+  el.innerHTML =
+    '<div class="cmp-row"><div class="lbl">Getting there'+(tripOrigin ? ' <small>from '+String(tripOrigin.city).replace(/</g,"&lt;")+'</small>' : "")+'</div>' +
+      thereCell(ga, a, gb) + thereCell(gb, b, ga) + '</div>' +
+    '<div class="cmp-row"><div class="lbl">'+days+' day'+(days > 1 ? "s" : "")+' in the city <small>('+tierWord+')</small></div>' +
+      cell(sa, sb) + cell(sb, sa) + '</div>' +
+    (tripOrigin ? '<div class="cmp-row"><div class="lbl"><b>Total</b></div>' + cell(tA, tB) + cell(tB, tA) + '</div>' : "");
+  note.innerHTML = "Days in the city use the same daily estimate as each city guide (per person, two sharing a room, with meals, local rides, " +
+    "drinks and activities). Travel marked <em>est.</em> is worked out from distance; <em>live</em> is a real one-way fare found today, doubled for the round trip. " +
+    "Check real prices before you book.";
+}
+(function(){
+  const inp = document.getElementById("tripFrom"), list = document.getElementById("tripFromList");
+  const daysEl = document.getElementById("tripDays");
+  let AIRPORTS = null, loading = false, items = [], active = -1;
+  const fold = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
+  const rerender = () => renderTrip(cityByName(selA.value), cityByName(selB.value));
+  function parseLine(line){
+    const out=[]; let cur="", q=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+      else { if(ch===','){out.push(cur);cur="";} else if(ch==='"'){q=true;} else cur+=ch; }
+    }
+    out.push(cur); return out;
+  }
+  /* the same airport list as the Destination Finder: OurAirports, scheduled service, large and medium airports */
+  function load(){
+    if (AIRPORTS || loading) return;
+    loading = true;
+    fetch("https://davidmegginson.github.io/ourairports-data/airports.csv")
+      .then(r => { if(!r.ok) throw new Error(r.status); return r.text(); })
+      .then(text => {
+        const lines = text.split(/\r?\n/), H = parseLine(lines[0]).map(h => h.replace(/^"|"$/g,"").trim());
+        const ix = k => H.indexOf(k), NAMES = window.NRA_COUNTRY_NAMES || {};
+        const iT=ix("type"), iN=ix("name"), iLa=ix("latitude_deg"), iLo=ix("longitude_deg"), iC=ix("iso_country"), iM=ix("municipality"), iS=ix("scheduled_service"), iI=ix("iata_code");
+        const arr = [];
+        for (let i = 1; i < lines.length; i++){
+          if (!lines[i]) continue;
+          const f = parseLine(lines[i]), code = (f[iI]||"").trim().toUpperCase(), t = (f[iT]||"").trim();
+          if (!/^[A-Z]{3}$/.test(code) || (f[iS]||"").trim() !== "yes" || (t !== "large_airport" && t !== "medium_airport")) continue;
+          arr.push({name:f[iN], city:(f[iM]||"").trim() || f[iN], country:NAMES[(f[iC]||"").trim()] || f[iC], code,
+                    lat:parseFloat(f[iLa]), lng:parseFloat(f[iLo]), big: t === "large_airport"});
+        }
+        AIRPORTS = arr;
+        if (inp.value) render();
+      })
+      .catch(() => { loading = false; });
+  }
+  function render(){
+    const q = fold(inp.value);
+    if (q.length < 2){ list.hidden = true; items = []; return; }
+    if (!AIRPORTS){ list.innerHTML = '<li class="ac-none">Loading airports…</li>'; list.hidden = false; load(); return; }
+    const Q = q.toUpperCase(), starts = [], has = [];
+    AIRPORTS.forEach(x => {
+      if (x.code === Q) starts.unshift(x);
+      else if (fold(x.city).startsWith(q)) starts.push(x);
+      else if (fold(x.city).includes(q) || fold(x.name).includes(q)) has.push(x);
+    });
+    items = starts.concat(has).slice(0, 10);
+    active = -1;
+    list.innerHTML = items.length
+      ? items.map((x, i) => '<li data-i="'+i+'"><span><span class="ac-city">'+esc(x.city)+', '+esc(x.country)+'</span><span class="ac-name">'+esc(x.name)+'</span></span><span class="ac-code">'+x.code+'</span></li>').join("")
+      : '<li class="ac-none">No airport matches.</li>';
+    list.hidden = false;
+  }
+  function pick(x){
+    if (!x) return;
+    inp.value = x.city + " (" + x.code + ")";
+    list.hidden = true;
+    tripOrigin = {city:x.city, code:x.code, country:x.country, lat:x.lat, lng:x.lng, region:NRA_TRANSPORT.regionFor(x.country)};
+    rerender();
+    NRA_TRANSPORT.liveFlightPrices(x.code).then(p => { if (p) rerender(); });
+  }
+  inp.addEventListener("focus", load);
+  inp.addEventListener("input", render);
+  inp.addEventListener("keydown", e => {
+    const lis = list.querySelectorAll("li[data-i]");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+      if (!lis.length) return; e.preventDefault();
+      active = (active + (e.key === "ArrowDown" ? 1 : -1) + lis.length) % lis.length;
+      lis.forEach((li, i) => li.classList.toggle("active", i === active));
+    } else if (e.key === "Enter"){ e.preventDefault(); pick(items[active >= 0 ? active : 0]); }
+    else if (e.key === "Escape"){ list.hidden = true; }
+  });
+  list.addEventListener("mousedown", e => { const li = e.target.closest("li[data-i]"); if (li){ e.preventDefault(); pick(items[+li.dataset.i]); } });
+  inp.addEventListener("blur", () => setTimeout(() => { list.hidden = true; }, 150));
+  inp.addEventListener("search", () => { if (!inp.value){ tripOrigin = null; rerender(); } });
+  const setDays = n => { daysEl.value = Math.min(90, Math.max(1, n)); rerender(); };
+  document.getElementById("daysMinus").addEventListener("click", () => setDays(tripDays() - 1));
+  document.getElementById("daysPlus").addEventListener("click", () => setDays(tripDays() + 1));
+  daysEl.addEventListener("input", () => { if (daysEl.value !== "") rerender(); });
+  daysEl.addEventListener("change", () => setDays(tripDays()));
+  document.querySelectorAll('input[name="tripTier"]').forEach(r => r.addEventListener("change", rerender));
 })();
 
 function renderCompare(){
@@ -3794,7 +4003,7 @@ function renderCompare(){
     '<div class="val '+winClass(a.visitors,b.visitors,true)+'">'+numA+'M</div>' +
     '<div class="val '+winClass(b.visitors,a.visitors,true)+'">'+numB+'M</div></div>';
 
-  const ca = CITY_COST[a.city] || {}, cb = CITY_COST[b.city] || {};
+  const ca = (DEST_BY_CITY[a.city] || {}).cost || {}, cb = (DEST_BY_CITY[b.city] || {}).cost || {};
   function costRow(label, key){
     const va = ca[key], vb = cb[key];
     if(va==null || vb==null) return "";
@@ -3806,6 +4015,7 @@ function renderCompare(){
     costRow("Hotel / night (mid-range)","hotel") +
     costRow("Restaurant meal / person","meal") +
     costRow("~10km taxi/rideshare fare","taxi");
+  renderTrip(a, b);
 
   const seasonsA = seasonsFor(a.lat), seasonsB = seasonsFor(b.lat);
   const qs = ["q1","q2","q3","q4"];
@@ -3876,7 +4086,7 @@ window.addEventListener("resize", showFullNames);
   const fold = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[ch]);
   const idx = SORTED_CITIES.map(c => ({c, n:fold(c.city), k:fold(c.country)}));
-  document.querySelectorAll(".pick-search input").forEach(inp => {
+  document.querySelectorAll(".pick-search input[data-for]").forEach(inp => {
     const sel = document.getElementById(inp.dataset.for), list = inp.nextElementSibling;
     let items = [], active = -1;
     function render(){
