@@ -18,4 +18,4 @@ this takes about six more sessions. Files (gitignored folder `_guidebuild/daytri
 unsearched; `mark` on stdin records searched ones; read paths at top, point S to these files). Pass 11-12: 7 of ~24 searched
 had a place page (about 30%).
 
-2026-12-15 (passes 14-24, ~170 searches, 185 trips marked): 107 linked (20 of them reused a page another guide already links for the same place), 1,085 still hidden (2,042 of 3,127 linked), 937 unsearched; Russia and Cuba trips left hidden without search (GetYourGuide pages there date from 2019-2022).
+2026-12-15 (passes 14-24, ~170 searches, 185 trips marked): 107 linked (15 of them reused a page another guide already links for the same place), 1,085 still hidden (2,042 of 3,127 linked), 937 unsearched; Russia and Cuba trips left hidden without search (GetYourGuide pages there date from 2019-2022).
