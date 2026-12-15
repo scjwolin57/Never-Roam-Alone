@@ -3313,9 +3313,7 @@ window.NRA_LANDMARK_PHOTOS = {
     {img:"images/landmarks/ghardaia-sidi-brahim-mosque.webp", page:"https://commons.wikimedia.org/wiki/File:Mosque_of_Sidi_Brahim_05.jpg", credit:"Bernard Gagnon / CC BY 4.0"},
     {img:"images/landmarks/ghardaia-bounoura.webp", page:"https://commons.wikimedia.org/wiki/File:Ksar_de_Bounoura.jpg", credit:"Camille Gillet / CC BY-SA 4.0"},
     {img:"images/landmarks/ghardaia-melika.webp", page:"https://commons.wikimedia.org/wiki/File:MELIKA_GHARDAIA_-_panoramio.jpg", credit:"oulad ali abdelrazak / CC BY-SA 3.0"},
-    {img:"images/landmarks/ghardaia-mzab-palm-groves.webp", page:"https://commons.wikimedia.org/wiki/File:Coucher_de_soleil_sur_la_palmeraie_-_A61389S.jpg", credit:"Gadmer Frédéric / CC BY-SA 4.0"},
     {img:"images/landmarks/ghardaia-tafilelt.webp", page:"https://commons.wikimedia.org/wiki/File:Tafilelt_vue.jpg", credit:"Camille Gillet / CC BY-SA 4.0"},
-    {img:"images/landmarks/ghardaia-panoramic-viewpoint.webp", page:"https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Ksar_Ghardaïa,_Algeria_2006.jpg", credit:"Addounya (original uploader at en.wikipedia ) / Public domain"},
   ],
   "Gibraltar": [
     {img:"images/landmarks/gibraltar-rock-of-gibraltar.webp", page:"https://commons.wikimedia.org/wiki/File:Rock_of_Gibraltar_South_View.jpg", credit:"Joe Vinent / CC BY 3.0"},
