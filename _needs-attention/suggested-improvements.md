@@ -71,7 +71,7 @@
 
 **36. Solo-specific city content (M)** — per city: a "Your first night in {city}" arrival-evening plan (safe area to walk, one easy solo-friendly dinner spot, when things close); an eating-alone guide (local dinner hours, counter/bar-seat culture, food halls); and safe-after-dark tags on the already-labeled neighborhoods.
 
-**37. Safety check-in (M)** — traveler picks a trusted contact and taps "check in" daily during a trip; a missed check-in emails the contact with the itinerary. Standalone safety apps do this; no planning site does. Builds on trips + Resend.
+**37. Safety check-in (M)** — traveler picks a trusted contact and taps "check in" daily during a trip; a missed check-in emails the contact with the itinerary. Standalone safety apps do this; no planning site does. Builds on trips + Resend. *2026-12-15, Jeff: a candidate Pro (paid) feature, or built another way that does not depend on Resend's free allowance (100 emails a day, shared with every other site email); not started. Weather forecasts on the itinerary: not wanted (the free Open-Meteo service is non-commercial only; seasonal averages stay).*
 
 **38. Linkups (M)** — the step beyond Roamers in Town: members post a small public activity ("free walking tour Sat 10am, join me") that others RSVP to. Low-friction meetups are the 2026 social-travel trend.
 
@@ -98,6 +98,8 @@
 **49. Best months mini-strip (S/M)** — the finder's season/weather data shown as 12 small month dots on the city page itself.
 
 **50. Dessert / ice cream picks per neighborhood (M)** (added 2026-09-26, Jeff) — a separate listing beside coffee & takeaway. Ice-cream shops were kept out of takeaway for it (decisions.md 2026-09-26). A new city.html section: goes through the CLAUDE.md §5.3 change protocol; the hood-picks cache already holds Google's ice_cream_shop and dessert_shop candidates.
+
+**51. Itinerary additions (2026-12-15, from a review with Jeff; all run on data the site already holds, no outside API)** — free: whole-day directions (one Google Maps link with the day's places in order), holiday clash warning on a planned day (`city-holidays.js`), Level 3/4 advisory on a stop (`advisories.js`), add-to-calendar download, private booking details per item, trip budget estimate (`cost-estimator.js`), packing list (`city-seasons.js`, `power`), pre-trip checklist (power, eSIM, currency, water, tipping; visas only once the Passport Index file is kept as a local copy instead of fetched from jsDelivr). Candidate Pro: travel partners can edit, Schengen / stay-limit tracker (#34), printable / offline trip (#5, #9), live calendar sync, booking vault with tickets, spend tracking against the estimate, safety check-in (#37). Pro plan itself undecided (Jeff: whether to have one, trip cap, monthly / yearly).
 
 ---
 
