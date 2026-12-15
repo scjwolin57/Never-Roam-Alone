@@ -1197,6 +1197,17 @@
   .plate .tag b{color:#b5492c}
   @media(max-width:400px){.plate .tag{white-space:normal;letter-spacing:.1em;line-height:1.5}}
   .plate .dotline{flex:1;border-top:1px dashed rgba(43,36,23,.2)}
+  /* Section bar: one box per chapter, sticky under the site header (Jeff, 2026-12-14) */
+  .sec-nav{position:sticky;top:var(--hdr-h,64px);z-index:40;background:rgba(236,226,204,.96);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);margin:14px 0 0}
+  .sec-nav-in{max-width:var(--maxw);margin:0 auto;padding:8px 22px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .sec-nav-in::-webkit-scrollbar{display:none}
+  .sec-nav a{flex:none;font-family:'Work Sans',sans-serif;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+    text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:2px;background:var(--card);white-space:nowrap}
+  .sec-nav a b{color:#b5492c;margin-right:3px}
+  .sec-nav a:hover{border-color:var(--teal)}
+  .sec-nav a.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .sec-nav a.on b{color:#fff}
   .sec-head em{font-style:italic;color:#b5492c}
 
   /* ---- full-design: city forms -> dossier (event submit, currency, embassy) ---- */
