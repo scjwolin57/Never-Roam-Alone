@@ -78,3 +78,12 @@ Correction to the plan above: Google gives 1,000 free calls a month **per SKU** 
 ### Decisions to log (decisions.md is held by the hotel session; add these when it is free)
 - 2026-12-14: Google free calls counted per SKU, 1,000 each a month; `fetch_rank.py` stops each at 1,000.
 - 2026-12-14: Sharjah treated as alcohol-free for bar picks (emirate bans alcohol): cafe / hangout / mocktail.
+
+## SerpApi test (2026-12-14, 23 free SerpApi searches, 60 left; 0 Google calls)
+Same searches as batch 9's saved Google results, compared by Google place ID. Raw results in the session scratchpad.
+- **Works:** same Google place IDs; rating, review count, coordinates and address on 456-457 of 457 results; website on 374 (82%); opening hours on 449. Name searches ("cocktail bar in <hood>, <city>") overlap Google 45-80%. Searches in Cyrillic and Japanese return full results.
+- **Missing: price level, 0 of 457.** The pipeline uses it for fine dining (expensive), dive (cheapest) and ranking. Without it, those rules break.
+- **No area limit:** SerpApi cannot hold a search inside the neighborhood box. 61% of its area results were within 1.2 km of the point (Google 95%); Paphos 3 of 20, Atlanta 10 of 40. More pages and more searches per hood.
+- **Types are labels** ("Restaurant", "Coffee shop"), not Google's type codes; a mapping table is needed. No closed-status field was seen (no closed venue in the sample), so "permanently closed" detection is unproven.
+- Fix that keeps price and closure honest: SerpApi for the searches, then Google Place Details only for the venues that reach a to-do pool (a separate SKU with its own 1,000 free calls a month). Untested; needs a short build and a second small test.
+- Correction to the earlier figure: "151 remaining first-phase guides" should read 130 (counted from citydata after batch 9).
