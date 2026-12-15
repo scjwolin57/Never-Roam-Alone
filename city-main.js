@@ -1284,18 +1284,13 @@ function buildAdvisoryBanner(c, cityAdv){
   const defaultTarget = curCode === "USD" ? "EUR" : "USD";
   const cardPct = CITY_CARD[c.city];
   const cardLvl = cardPct != null ? cardLevel(cardPct) : null;
+  /* "Paying by card" tile in the card's Money basics section (layout B, Jeff 2026-12-15) */
   const cardAcceptHTML = cardPct == null ? "" : `
-          <div class="card-accept">
-            <span class="ca-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/>
-              </svg>
-            </span>
-            <div class="ca-text">
-              <span class="ca-pct" style="color:${cardLvl.c}">${cardPct}%</span>
-              <span class="ca-label"> of businesses take cards — <span class="ca-word" style="color:${cardLvl.c}">${cardLvl.w}</span>${noteBtn("card", "Card acceptance")}</span>
-            </div>
-            <div class="ca-bar-track"><div class="ca-bar" style="width:${cardPct}%;background:${cardLvl.c}"></div></div>
+          <div class="cc-ft">
+            <div class="k">Paying by card${noteBtn("card", "Card acceptance")}</div>
+            <div class="v" style="color:${cardLvl.c}">${cardPct}%</div>
+            <div class="s">of businesses take cards · ${cardLvl.w}</div>
+            <div class="cc-bar"><i style="width:${cardPct}%;background:${cardLvl.c}"></i></div>
           </div>`;
 
   const cost = CITY_COST[c.city];
@@ -1391,25 +1386,24 @@ function buildAdvisoryBanner(c, cityAdv){
     const t = costTier(tiers.m);
     const dollars = '<span style="color:' + t.c + '">' + '$'.repeat(t.n) + '</span>'
                   + '<span class="csnap-dim">' + '$'.repeat(4 - t.n) + '</span>';
+    /* "What a day costs" (layout B, Jeff 2026-12-15): the rating in words, the three per-day
+       figures, one "Include" row, then the same Accurate / Not accurate prompt as the stay cards
+       (same vote type and id as before, so earlier votes still count). */
+    const chip = (id, on, label, off, title) => `<label class="cc-chip${off ? " cc-chip-off" : ""}"${title ? ` title="${title}"` : ""}><input type="checkbox" id="${id}" ${on && !off ? "checked" : ""} ${off ? "disabled" : ""}> ${label}</label>`;
     return `
-          <div class="csnap-box">
-            <div class="csnap-head">
-              <span class="csnap-k">Daily Cost Estimator <span class="csnap-persons">&middot; est. per person/day</span></span>
-              <span class="csnap-afford-label">Affordability factor</span>
-              <span class="csnap-tier" aria-label="${t.w}">${dollars}</span>
-              <span class="csnap-word" style="color:${t.c}">${t.w}</span>
+          <div class="cc-sec">
+            <div class="cc-sh">What a day costs <small>${csnapSolo ? "per person, traveling solo with a room to yourself" : "per person, two people sharing a room"}</small></div>
+            <div class="cc-aff"><span class="cc-dollars" aria-label="${t.w}">${dollars}</span><span class="cc-word" style="color:${t.c}">${t.w}</span><span class="cc-scale">${t.n} of 4 on our scale</span></div>
+            <div class="cc-tiers">
+              <div class="cc-tier"><span class="k">Budget</span><span class="v">${fmtPrice(tiers.b, code)}</span></div>
+              <div class="cc-tier cc-tier-mid"><span class="k">Mid-range</span><span class="v">${fmtPrice(tiers.m, code)}</span></div>
+              <div class="cc-tier"><span class="k">High-end</span><span class="v">${fmtPrice(tiers.h, code)}</span></div>
             </div>
-            <div class="csnap-days">
-              <div class="csnap-day csnap-day-budget"><span class="cd-k">Budget</span><span class="cd-v">${fmtPrice(tiers.b, code)}</span></div>
-              <div class="csnap-day csnap-day-mid"><span class="cd-k">Mid-Range</span><span class="cd-v">${fmtPrice(tiers.m, code)}</span></div>
-              <div class="csnap-day csnap-day-high"><span class="cd-k">High-End</span><span class="cd-v">${fmtPrice(tiers.h, code)}</span></div>
+            <div class="cc-inc"><span class="cc-inc-k">Include</span>${chip("csnap-alcohol-toggle", csnapIncludeAlcohol, "Alcohol", alcoholProhibited, alcoholProhibited ? "Alcohol is prohibited in this city, so it isn't included in the estimate" : "")}${chip("csnap-activities-toggle", csnapIncludeActivities, "Activities &amp; tours")}${chip("csnap-solo-toggle", csnapSolo, "Traveling solo")}</div>
+            <div class="cc-rate">
+              <div class="stay-rate-q"><span>Have you visited before?</span> <span>This estimate is:</span></div>
+              ${voteWidgetHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"stay-vote cc-vote", size:13, upText:"Accurate", downText:"Not accurate"})}
             </div>
-            <div class="csnap-toggles">
-              <label class="csnap-toggle${alcoholProhibited ? " csnap-toggle-disabled" : ""}" ${alcoholProhibited ? 'title="Alcohol is prohibited in this city, so it isn\'t included in the estimate"' : ""}><input type="checkbox" id="csnap-alcohol-toggle" ${csnapIncludeAlcohol && !alcoholProhibited ? "checked" : ""} ${alcoholProhibited ? "disabled" : ""}> Include alcoholic beverages</label>
-              <label class="csnap-toggle"><input type="checkbox" id="csnap-activities-toggle" ${csnapIncludeActivities ? "checked" : ""}> Include activities/tours</label>
-              <label class="csnap-toggle"><input type="checkbox" id="csnap-solo-toggle" ${csnapSolo ? "checked" : ""}> I'm traveling solo (calculates lodging cost for one)</label>
-            </div>
-            <div class="csnap-vote-row">${voteWidgetHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"csnap-vote", size:14})}</div>
           </div>`;
   }
 
@@ -1972,20 +1966,27 @@ function buildAdvisoryBanner(c, cityAdv){
               Find ATMs &amp; cash
             </button>
           </div>
-          ${cardAcceptHTML}
-          <div class="cur-grid">
-            <div class="cur-local">
-              <div class="cur-symbol">${curInfo.s}</div>
-              <div class="cur-code">${curCode}</div>
-              <div class="cur-name">${curInfo.n}</div>
-            </div>
-            <div class="cur-conv">
-              <div class="conv-row" id="conv-row"></div>
-              <div class="conv-sub">Enter an amount, pick a currency, or tap &#8644; to reverse</div>
-              <label class="csnap-toggle conv-currency-toggle"><input type="checkbox" id="cost-currency-toggle"> Show estimated costs in chosen currency</label>
+          <div class="cc-cols">
+            <div class="cc-col" id="cost-snapshot"></div>
+            <div class="cc-col cc-col-money">
+              <div class="cc-sec">
+                <div class="cc-sh">Money basics</div>
+                <div class="cc-facts">
+                  <div class="cc-ft">
+                    <div class="k">Currency</div>
+                    <div class="v">${curInfo.s && curInfo.s !== curCode ? `<span class="cc-sym">${curInfo.s}</span> ` : ""}${curInfo.n}</div>
+                    <div class="s">${curCode}</div>
+                  </div>${cardAcceptHTML}
+                </div>
+              </div>
+              <div class="cc-sec">
+                <div class="cc-sh">Converter</div>
+                <div class="conv-row" id="conv-row"></div>
+                <div class="conv-rate" id="conv-rate"></div>
+                <label class="cc-show"><input type="checkbox" id="cost-currency-toggle"> <span>Show the prices on this page in <b id="cost-currency-code">${defaultTarget}</b></span></label>
+              </div>
             </div>
           </div>
-          <div id="cost-snapshot" class="cost-snapshot"></div>
         </div>
         <div id="cost-cards" class="cost-cards-grid"></div>
       </div>
@@ -3182,14 +3183,14 @@ function buildAdvisoryBanner(c, cityAdv){
     const currency = isLocal
       ? `<span class="tag">${localCode}</span>`
       : `<select id="conv-sel" aria-label="Compare currency">${compareOptions()}</select>`;
-    return `<div class="conv-col"><span class="conv-label">${isLocal ? "Local currency" : "Chosen currency"}</span><div class="conv-field conv-field-${role}">${input}${currency}</div></div>`;
+    return `<div class="conv-field conv-field-${role}">${input}${currency}</div>`;
   }
 
   function renderConverter(amount) {
     const fromLocal = !reversed;
     document.getElementById("conv-row").innerHTML =
       fieldHTML("from", fromLocal) +
-      `<div class="conv-mid"><div class="conv-rate" id="conv-rate"></div><button type="button" class="conv-swap" id="conv-swap" title="Reverse currencies" aria-label="Reverse currencies">${SWAP_SVG}</button></div>` +
+      `<button type="button" class="conv-swap" id="conv-swap" title="Reverse currencies" aria-label="Reverse currencies">${SWAP_SVG}</button>` +
       fieldHTML("to", !fromLocal);
     document.getElementById("conv-amt").value = amount;
     bindConverter();
@@ -3205,7 +3206,7 @@ function buildAdvisoryBanner(c, cityAdv){
     const one = convert(1, fromCode, toCode);
     document.getElementById("conv-rate").innerHTML =
       `1 ${fromCode} = <b>${fmtMoney(one, toCode)} ${toCode}</b>` +
-      `<span class="src">${ratesLive ? `today's rates · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>` : "approx. rates"}</span>`;
+      ` <span class="src">· ${ratesLive ? `today's rates · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>` : "approx. rates"}</span>`;
   }
 
   /* Build the full-width "Getting around the city" transit card */
@@ -3270,6 +3271,7 @@ function buildAdvisoryBanner(c, cityAdv){
     document.getElementById("conv-amt").addEventListener("input", renderConversion);
     document.getElementById("conv-sel").addEventListener("change", e => {
       compareCode = e.target.value;
+      const cc = document.getElementById("cost-currency-code"); if (cc) cc.textContent = compareCode;
       renderConversion();
       renderCosts();   // cost + transport cards follow the selected currency
     });
