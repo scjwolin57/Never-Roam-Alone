@@ -1401,8 +1401,8 @@ function buildAdvisoryBanner(c, cityAdv){
             </div>
             <div class="cc-inc"><span class="cc-inc-k">Include</span>${chip("csnap-alcohol-toggle", csnapIncludeAlcohol, "Alcohol", alcoholProhibited, alcoholProhibited ? "Alcohol is prohibited in this city, so it isn't included in the estimate" : "")}${chip("csnap-activities-toggle", csnapIncludeActivities, "Activities &amp; tours")}${chip("csnap-solo-toggle", csnapSolo, "Traveling solo")}</div>
             <div class="cc-rate">
-              <div class="stay-rate-q"><span>Have you visited before?</span> <span>This estimate is:</span></div>
-              ${voteWidgetHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"stay-vote cc-vote", size:13, upText:"Accurate", downText:"Not accurate"})}
+              <div class="stay-rate-q"><span>Have you visited before?</span> <span>These estimates are:</span></div>
+              ${voteWidgetHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"stay-vote cc-vote", size:13, upText:"Fairly accurate", downText:"Not very accurate"})}
             </div>
           </div>`;
   }
