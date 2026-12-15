@@ -263,7 +263,18 @@
   .ig-stop .dates-line .ig-saved{margin-left:auto}
   .ig-stop .dates-line .dates{flex:1 1 200px;min-width:0;max-width:100%}   /* still shrinks to the card at 320 */
   .ig-table .trip-table td.tcountry .tc-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .saved-modal{max-height:85vh;overflow:auto}
+  .share-modal.saved-modal{width:75vw;max-width:none;height:75vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+  .saved-head{display:flex;align-items:flex-start;gap:12px;padding:20px 24px 14px;border-bottom:1px solid rgba(63,81,56,.15);flex:none}
+  .saved-head h3{flex:1 1 auto;min-width:0;margin:0}
+  .saved-x{flex:none;width:36px;height:36px;margin:-6px -8px 0 0;border:none;background:none;color:var(--muted);font-size:1.7rem;line-height:1;cursor:pointer;border-radius:0;font-family:inherit}
+  .saved-x:hover{color:var(--coral);background:rgba(181,73,44,.08)}
+  .saved-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 24px 24px}
+  @media (max-width:600px){
+    #saved-overlay{padding:12px}
+    .share-modal.saved-modal{width:100%}
+    .saved-head{padding:16px 16px 12px}
+    .saved-scroll{padding:4px 16px 18px}
+  }
   .saved-modal h3 small{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px}
   .saved-cat{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--green);display:inline-block;padding:3px 8px;margin:14px 0 6px}
   .saved-cat.daytrip{background:var(--coral)}
@@ -702,11 +713,13 @@
 
 <div class="share-overlay" id="saved-overlay" role="dialog" aria-modal="true" aria-labelledby="saved-title">
   <div class="share-modal saved-modal">
-    <h3 id="saved-title">Itinerary</h3>
-    <div id="saved-body"></div>
-    <label class="saved-share" id="saved-share" hidden><input type="checkbox" id="saved-share-on"> <span>Show my days and times to people I share this trip with<small>Applies to every city on this trip.</small></span></label>
-    <div class="sm-btns" style="margin-top:18px">
-      <button type="button" class="sm-no" id="saved-close">Close</button>
+    <div class="saved-head">
+      <h3 id="saved-title">Itinerary</h3>
+      <button type="button" class="saved-x" id="saved-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="saved-scroll">
+      <div id="saved-body"></div>
+      <label class="saved-share" id="saved-share" hidden><input type="checkbox" id="saved-share-on"> <span>Show my days and times to people I share this trip with<small>Applies to every city on this trip.</small></span></label>
     </div>
   </div>
 </div>
