@@ -49,6 +49,8 @@
   .stop .items a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
   .stop .items a:hover{color:var(--coral)}
   .stop .items .h{color:var(--muted);font-weight:600}
+  /* day and time tag on a saved place, when the trip's owner shares them (share_times; Jeff, 2026-12-14) */
+  .stop .items .t{flex:none;font-size:.74rem;font-weight:800;color:var(--green);border:1px solid rgba(92,105,51,.45);padding:1px 6px;white-space:nowrap}
   .stop{align-items:flex-start}
   .stop .num{margin-top:2px}
   .stop a.guide{flex-shrink:0;background:var(--green);color:#fff;font-weight:700;font-size:.8rem;
@@ -157,14 +159,24 @@
 
   /* what each saved item is called (same words as the itinerary page) */
   const ITEM_LABEL = { landmark:"Landmark", daytrip:"Day trip", eat:"Place to eat", cafes:"Coffee & takeaway", bars:"Place to drink", stay:"Place to stay" };
+  /* optional day and time per saved place: shown only when the trip's owner turned on
+     "Show my days and times" (get_shared_trip sends none otherwise) */
+  let showTimes = false;
+  const dayLabel = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", timeZone:"UTC" });
+  const timeLabel = t => { if (!t) return ""; const [h, m] = String(t).split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2,"0")} ${h < 12 ? "AM" : "PM"}`; };
   function itemsHTML(items){
     if (!Array.isArray(items) || !items.length) return "";
+    if (showTimes){   // planned places first, by day then time; the rest keep their order
+      const key = x => x.visit_date ? "0" + x.visit_date + (x.visit_time || "") : "1";
+      items = items.map((x, i) => ({ x, i })).sort((a, b) => key(a.x).localeCompare(key(b.x)) || a.i - b.i).map(o => o.x);
+    }
     return `<ul class="items">` + items.map(x => {
+      const t = showTimes && x.visit_date ? `<span class="t">${esc(dayLabel(x.visit_date) + (x.visit_time ? " · " + timeLabel(x.visit_time) : ""))}</span>` : "";
       const label = ITEM_LABEL[x.kind === "place" ? x.section : x.kind] || "Place";
       const nm = x.map_url ? `<a href="${esc(x.map_url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : `<b>${esc(x.name)}</b>`;
       const extra = x.kind === "place" && x.hood ? `<span class="h">· ${esc(x.hood)}</span>`
         : (x.kind === "daytrip" && x.section ? `<span class="h">· ${x.section === "half" ? "half day" : "full day"}</span>` : "");
-      return `<li><span class="k ${esc(x.kind)}">${esc(label)}</span>${nm}${extra}</li>`;
+      return `<li>${t}<span class="k ${esc(x.kind)}">${esc(label)}</span>${nm}${extra}</li>`;
     }).join("") + `</ul>`;
   }
 
@@ -180,6 +192,8 @@
       $("trip-dates").textContent = fmtDate(first) + " – " + fmtDate(last);
       $("trip-dates").hidden = false;
     }
+
+    showTimes = trip.show_times === true;
 
     const ol = $("trip-stops");
     ol.innerHTML = stops.map((s, i) => {

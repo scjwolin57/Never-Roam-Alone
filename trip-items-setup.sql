@@ -40,6 +40,11 @@ create index if not exists trip_items_itin_idx on public.trip_items (itinerary_i
 alter table public.trip_items add column if not exists visit_date date;
 alter table public.trip_items add column if not exists visit_time time;
 
+-- The trip's owner decides whether people they share the trip with see those
+-- days and times (a checkbox in the city itinerary popup; Jeff, 2026-12-14).
+-- Off by default: the shared page gets no days or times unless it is on.
+alter table public.itineraries add column if not exists share_times boolean not null default false;
+
 alter table public.trip_items enable row level security;
 
 -- Data API access (Supabase stops auto-granting on 2026-10-30). Mirrors the policies.
@@ -69,6 +74,7 @@ set search_path = public
 as $$
   select json_build_object(
     'name',  i.name,
+    'show_times', i.share_times,
     'owner', coalesce(nullif(trim(pr.display_name), ''), 'A Roamer'),
     'stops', coalesce((
       select json_agg(json_build_object(
@@ -80,7 +86,8 @@ as $$
                  select json_agg(json_build_object(
                           'kind', ti.kind, 'name', ti.name, 'section', ti.section,
                           'hood', ti.hood, 'note', ti.note, 'map_url', ti.map_url,
-                          'visit_date', ti.visit_date, 'visit_time', ti.visit_time)
+                          'visit_date', case when i.share_times then ti.visit_date end,
+                          'visit_time', case when i.share_times then ti.visit_time end)
                         order by ti.kind, ti.sort_order, ti.created_at)
                  from public.trip_items ti
                  where ti.itinerary_id = i.id

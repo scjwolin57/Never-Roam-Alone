@@ -280,6 +280,10 @@
   .saved-list .rm:hover{color:var(--coral);background:rgba(181,73,44,.08)}
   .saved-empty{color:var(--muted);font-size:.92rem;margin:0}
   /* city itinerary popup: Planned (by day and time) and Not planned yet (by category) */
+  .saved-share{display:flex;align-items:flex-start;gap:9px;margin:16px 0 0;padding:11px 12px;background:rgba(63,81,56,.06);border:1px solid rgba(63,81,56,.18);font-size:.86rem;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.35}
+  .saved-share[hidden]{display:none}
+  .saved-share input{accent-color:#5c6933;width:17px;height:17px;margin:1px 0 0;flex:none;cursor:pointer}
+  .saved-share small{display:block;font-weight:600;color:var(--muted);font-size:.76rem;margin-top:2px}
   .saved-hint{color:var(--muted);font-size:.84rem;margin:-4px 0 6px;line-height:1.45}
   .saved-sect{font-family:'Fraunces',serif;font-style:italic;font-weight:700;font-size:1.05rem;color:var(--ink);margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--green)}
   .saved-day{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin:12px 0 6px}
@@ -700,6 +704,7 @@
   <div class="share-modal saved-modal">
     <h3 id="saved-title">Itinerary</h3>
     <div id="saved-body"></div>
+    <label class="saved-share" id="saved-share" hidden><input type="checkbox" id="saved-share-on"> <span>Show my days and times to people I share this trip with<small>Applies to every city on this trip.</small></span></label>
     <div class="sm-btns" style="margin-top:18px">
       <button type="button" class="sm-no" id="saved-close">Close</button>
     </div>
@@ -1464,6 +1469,7 @@
 
   /* saved landmarks / day trips / places per trip (trip_items), filled by renderItineraries */
   let savedItems = {};
+  let shareTimes = {}, shareTimesOK = false;   // itineraries.share_times by trip id
   const cityLabel = place => { const g = guideOf(place); return g ? g.city : String(place || ""); };
   function itinBtnLabel(tripId, place){
     const n = savedFor(tripId, place).length;
@@ -1507,6 +1513,10 @@
         .order("sort_order", { ascending:true }).order("created_at", { ascending:true });
       if (r2.error) throw r2.error;
       places = r2.data || [];
+      // owner's "show days and times on the shared page" switch per trip (trip-items-setup.sql, 2026-12-14)
+      const r4 = await sb.from("itineraries").select("id,share_times");
+      shareTimes = {}; shareTimesOK = !r4.error;
+      (r4.data || []).forEach(x => { shareTimes[x.id] = !!x.share_times; });
       // saved landmarks / day trips / places (trip-items-setup.sql); without that SQL the trips still show
       const r3 = await sb.from("trip_items").select("*")
         .order("sort_order", { ascending:true }).order("created_at", { ascending:true });
@@ -2545,6 +2555,8 @@
     const list = savedFor(savedOpen.tripId, savedOpen.place);
     const trip = document.querySelector(`.itin-group[data-id="${CSS.escape(String(savedOpen.tripId))}"] .ig-name`);
     $("saved-title").innerHTML = `${esc(cityLabel(savedOpen.place))} itinerary<small>${trip ? esc(trip.value) : ""}</small>`;
+    $("saved-share").hidden = !(shareTimesOK && list.some(x => x.visit_date));   // only once something has a day
+    $("saved-share-on").checked = !!shareTimes[savedOpen.tripId];
     if (!list.length){
       $("saved-body").innerHTML = `<p class="saved-empty">Nothing saved here yet. On the ${esc(cityLabel(savedOpen.place))} guide, tap the green + beside any landmark, day trip or pick to save it to this trip.</p>`;
       return;
@@ -2607,6 +2619,15 @@
       }catch(e){ btn.disabled = false; status("Couldn't remove that — try again.", "err"); }
     }));
   }
+  $("saved-share-on").addEventListener("change", async (e) => {
+    if (!savedOpen) return;
+    const id = savedOpen.tripId, on = e.target.checked;
+    e.target.disabled = true;
+    const { error } = await NRA_AUTH.client().from("itineraries").update({ share_times: on }).eq("id", id);
+    e.target.disabled = false;
+    if (error){ e.target.checked = !on; status("Couldn't save that. Please try again.", "err"); return; }
+    shareTimes[id] = on;
+  });
   function openSavedModal(tripId, place){ savedOpen = { tripId, place }; whenOpen = null; renderSavedModal(); $("saved-overlay").classList.add("open"); }
   function closeSavedModal(){ $("saved-overlay").classList.remove("open"); savedOpen = null; whenOpen = null; }
   $("saved-close").addEventListener("click", closeSavedModal);
