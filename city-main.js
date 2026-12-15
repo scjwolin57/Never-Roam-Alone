@@ -3205,7 +3205,7 @@ function buildAdvisoryBanner(c, cityAdv){
     const one = convert(1, fromCode, toCode);
     document.getElementById("conv-rate").innerHTML =
       `1 ${fromCode} = <b>${fmtMoney(one, toCode)} ${toCode}</b>` +
-      `<span class="src">${ratesLive ? "live rates" : "approx. rates"}</span>`;
+      `<span class="src">${ratesLive ? `today's rates · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>` : "approx. rates"}</span>`;
   }
 
   /* Build the full-width "Getting around the city" transit card */
@@ -3287,8 +3287,11 @@ function buildAdvisoryBanner(c, cityAdv){
   const transitEl = document.getElementById("transit-card");
   if (transitEl) { transitEl.innerHTML = buildTransitCard(); transitEl.hidden = (transit == null); }
 
-  /* Refine with live rates when online (free, no API key needed) */
-  fetch("https://open.er-api.com/v6/latest/USD")
+  /* Refine with today's rates when online: our own function (netlify/functions/fx-rates.js) fetches
+     ExchangeRate-API's free daily rates and the CDN keeps them 12 hours, so the visitor's browser never
+     calls an outside service. Their terms ask for the "Rates By Exchange Rate API" credit, shown under
+     the converter's rate line whenever these rates are in use (2026-12-15). */
+  fetch("/.netlify/functions/fx-rates")
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(data => {
       if (data && data.result === "success" && data.rates) {
