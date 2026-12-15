@@ -30,7 +30,6 @@ Question for each: accept the candidate below, give a pin (a Google Maps link se
 | Guide | Landmark | Stored pin | What was found |
 |---|---|---|---|
 | Douala | #10 Monument des Rois Akwa | 4.05314, 9.69958 | No source gives the monument's location. The Akwa chiefdom seat (Q130425744) is 100 m from the stored pin but it is not confirmed that the monument stands there. Google check 2026-12-14: Google Maps: 'Monument of King Akwa', Rue Pau, 4.0469167, 9.7001633 (Google only). |
-| Goma | #7 Goma Cathedral Ruins (Notre-Dame ruins) | -1.65850, 29.22045 | No source names a 'Notre-Dame' cathedral ruin in Goma. The diocese cathedral is Saint-Joseph (OSM and Wikidata agree, Murara, 1.1 km from centre), but no source confirms it is the 2002 lava ruin or that ruins are still visible. Name and blurb need checking before any pin. Google check 2026-12-14: Google Maps lists three: 'Goma Catholic Cathedral' (-1.6524747, 29.170977, 6 km west), 'Nouvelle Cathedrale de Goma' (-1.6584852, 29.220498), 'Cathédrale Saint Joseph Goma' (-1.6711933, 29.2334271). None is named as the lava ruin. |
 | Mek'ele | #5 Kedamay Weyane Market | 13.49633, 39.47427 | Kedamay Weyane is the name of a Mekelle sub-city, not a confirmed market. No source places a market by that name. The stored pin is a placeholder. Google check 2026-12-14: Google Maps: 'kedamay weyane market center', 13.4952342, 39.4718351, 300 m from the stored pin (Google only). |
 | Saint Martin's Island | #8 Saint Martin's Bazaar | 20.63324, 92.32479 | No source places the bazaar. Stored pin is the village node in the north. Google check 2026-12-14: Google Maps: 'Saint Martin's Island Bazar', 20.6331479, 92.3264636, 330 m from the jetty (Google only). |
 | Timbuktu | #8 Well of Old Bouctou | 16.77020, -3.00825 | Sources place the well in the Ethnological Museum courtyard near Sidi Yahia Mosque (Wikidata Q2843735 16.772333,-3.007167), but the museum is not mapped, and one source doubts the well survives. |
@@ -88,7 +87,7 @@ Question: merge each pair into one landmark? The shared pin is correct for both.
 - Yamoussoukro, Grand Mosque: blurb says "near the palace quarter"; the mosque is 2.5 km south-east of the palace.
 - Majuro, Assumption of Mary Catholic Church: it is the Cathedral of the Assumption, not a "modest" church.
 - Goma, Virunga Market and Birere District: two places about 2 km apart; the pin is on Virunga Market.
-- Goma, Cathedral Ruins (Notre-Dame): the cathedral is Saint-Joseph; no source names a Notre-Dame ruin.
+- Goma, Cathedral Ruins (Notre-Dame): pinned per Jeff's pin 2026-12-14 at Google Maps 'Goma Catholic Cathedral' (-1.6524747, 29.170977). The name and blurb still say 'Notre-Dame ruins'; no source checked names that place a lava ruin, so the name may want changing to match the pin.
 - Tarawa, London Village and Church, North Tarawa: London is a village on Kiritimati, not Tarawa. Likely a wrong entry.
 - Guarujá, Mirante da Campina: the hang-gliding claim is not supported by any source checked.
 - Wikidata Q3639076 (Bete Amanuel, Lalibela) carries Bete Maryam's coordinates; the guide's own pin is right per OpenStreetMap. Do not let a later pass copy the Wikidata point.
