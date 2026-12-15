@@ -178,7 +178,6 @@ window.NRA_LANDMARK_PHOTOS = {
     {img:"images/landmarks/tarawa-parliament-house.webp", page:"https://commons.wikimedia.org/wiki/File:Kiribati_House_of_Assembly.jpg", credit:"CC BY-SA 3.0"},
     {img:"images/landmarks/tarawa-causeway.webp", page:"https://commons.wikimedia.org/wiki/File:Kiribati_Bairiki_Betio_Causeway.jpg", credit:"Flexmaen / CC BY-SA 4.0"},
     {img:"images/landmarks/tarawa-lagoon-beaches.webp", page:"https://commons.wikimedia.org/wiki/File:South_Tarawa_from_the_air.jpg", credit:"Government of Kiribati employee in the co / CC BY 3.0"},
-    {"img":"images/landmarks/tarawa-london-village-and-church-north-tarawa.webp","page":"https://commons.wikimedia.org/wiki/File:South_Tarawa_from_the_air.jpg","credit":"Government of Kiribati employee in the co / CC BY 3.0"},
     {img:"images/landmarks/tarawa-betio-seawall-harbor.webp", page:"https://commons.wikimedia.org/wiki/File:Loading_copra_at_Betio_port,_Kiribati.JPG", credit:"Government of Kiribati employee in the co / CC BY 3.0"},
   ],
   "Majuro": [
