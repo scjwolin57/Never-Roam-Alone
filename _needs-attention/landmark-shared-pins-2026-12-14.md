@@ -85,7 +85,7 @@ Question: merge each pair into one landmark? The shared pin is correct for both.
 - Tarawa, London Village and Church, North Tarawa: London is a village on Kiritimati, not Tarawa. Likely a wrong entry.
 - Guarujá, Mirante da Campina: the hang-gliding claim is not supported by any source checked.
 - Ibadan #8: per Jeff's pin 2026-12-14 the entry is now "Oyo State Cultural Centre" (Google Maps listing, 7.4026906, 3.8956648), renamed in the catalog, citydata, the sheet and the search index. Its blurb still describes a natural history museum on the University of Ibadan campus and needs rewriting for the cultural centre.
-- Djibouti #2: the pin is Google's "Marché D'Ambouli" at Place Rimbaud; the landmark keeps the name "Djibouti Central Market".
+- Djibouti #2: pinned per Jeff's pin 2026-12-14 (11.592548, 43.146241, https://maps.app.goo.gl/RBTcdJt1v3Dy1kGJ8), by Place Rimbaud; the landmark keeps the name "Djibouti Central Market".
 - Wikidata Q3639076 (Bete Amanuel, Lalibela) carries Bete Maryam's coordinates; the guide's own pin is right per OpenStreetMap. Do not let a later pass copy the Wikidata point.
 - Two guide centre points look off: Conakry (20 km from Kaloum, the historic centre), Khartoum (well south of the centre), Qingdao (east of the old town). Not changed.
 
