@@ -307,8 +307,15 @@
   .saved-list .when.set{border-style:solid;background:rgba(63,81,56,.08)}
   .saved-list .when:hover{background:var(--green);color:#fff;border-color:var(--green)}
   .saved-list .rm{margin-left:0}
-  .saved-list a.dir{flex-basis:100%;font-size:.76rem;font-weight:700;color:var(--green);text-decoration:none;white-space:nowrap;overflow-wrap:normal}
-  .saved-list a.dir::after{content:" \2192"}
+  .saved-list a.dir{font-size:.76rem;font-weight:700;color:var(--green);text-decoration:none;white-space:nowrap;overflow-wrap:normal}
+  .saved-list a.dir::after,.saved-list a.tours::after{content:" \2192"}
+  .saved-list .links{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 14px}
+  .saved-list a.tours{font-size:.76rem;font-weight:700;color:var(--coral);text-decoration:none}
+  .saved-list a.tours:hover{text-decoration:underline}
+  .saved-list .stay-dates{flex-basis:100%;font-size:.8rem;color:var(--ink);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+  .saved-list .stay-dates b{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+  .saved-list .stay-dates .nights{color:var(--muted);font-weight:600}
+  .saved-aff{color:var(--muted);font-size:.74rem;line-height:1.45;margin:16px 0 0}
   .saved-list a.dir:hover{color:var(--coral);text-decoration:underline}
   .when-edit{flex-basis:100%;display:flex;align-items:flex-end;gap:8px 10px;flex-wrap:wrap;background:rgba(63,81,56,.06);padding:10px;margin-top:4px}
   .when-edit label{display:flex;flex-direction:column;gap:3px;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -2525,6 +2532,9 @@
   const dayLabel = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric", timeZone:"UTC" });
   const timeLabel = t => { if (!t) return ""; const [h, m] = String(t).split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2,"0")} ${h < 12 ? "AM" : "PM"}`; };
   const catOf = x => SAVED_CATS.find(c => c.test(x));
+  const isStay = x => x.kind === "place" && x.section === "stay";   // stays get check-in / check-out, not a day and time
+  const nightsLabel = (a, b) => { const n = Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); return n > 0 ? `${n} night${n === 1 ? "" : "s"}` : ""; };
+  const tourCache = {};   // city (lower case) -> { day trip name (lower case): GetYourGuide place page }
   const KIND_TAG = { "Landmarks":"Landmark", "Day trips":"Day trip", "Places to eat":"Eat", "Coffee & takeaway":"Coffee", "Places to drink":"Drink", "Places to stay":"Stay", "Other places":"Place" };
   /* the stop's own dates bound the day picker; with none, current and upcoming trips start at today */
   function stopRangeFor(tripId, place){
@@ -2541,16 +2551,26 @@
     const cat = catOf(x);
     const kind = planned && cat ? `<span class="kind">${esc(KIND_TAG[cat.label] || "")}</span>` : "";
     const tm = planned ? `<span class="tm${x.visit_time ? "" : " any"}">${x.visit_time ? timeLabel(x.visit_time) : "Any time"}</span>` : "";
-    const whenTxt = x.visit_date ? (planned ? "Change" : dayLabel(x.visit_date) + (x.visit_time ? " · " + timeLabel(x.visit_time) : "")) : "+ Add day & time";
+    const stay = isStay(x);
+    const whenTxt = stay ? (x.visit_date ? "Change" : "+ Add check-in & check-out")
+      : x.visit_date ? (planned ? "Change" : dayLabel(x.visit_date) + (x.visit_time ? " · " + timeLabel(x.visit_time) : "")) : "+ Add day & time";
+    const stayLine = stay && x.visit_date ? `<span class="stay-dates"><b>Check-in</b> ${esc(dayLabel(x.visit_date))}${x.visit_end ? ` <b>Check-out</b> ${esc(dayLabel(x.visit_end))} <span class="nights">${nightsLabel(x.visit_date, x.visit_end)}</span>` : ""}</span>` : "";
     const note = x.note ? `<span class="note">${esc(x.note)}</span>` : "";
-    const edit = whenOpen === String(x.id) ? `<div class="when-edit">
+    const edit = whenOpen === String(x.id) && stay ? `<div class="when-edit stay-edit">
+        <label>Check-in <input type="text" class="we-date" value="${esc(x.visit_date || "")}" placeholder="Pick a day"></label>
+        <label>Check-out <input type="text" class="we-end" value="${esc(x.visit_end || "")}" placeholder="Pick a day"></label>
+        <span class="we-btns"><button type="button" class="we-save">Save</button>${x.visit_date ? `<button type="button" class="we-clear">Clear</button>` : ""}<button type="button" class="we-cancel">Cancel</button></span>
+        <p class="we-note">Both are optional. Check-out needs a check-in.</p>
+      </div>` : whenOpen === String(x.id) ? `<div class="when-edit">
         <label>Day <input type="text" class="we-date" value="${esc(x.visit_date || "")}" placeholder="Pick a day"></label>
         <label>Time <input type="time" class="we-time" step="300" value="${esc(String(x.visit_time || "").slice(0,5))}"></label>
         <span class="we-btns"><button type="button" class="we-save">Save</button>${x.visit_date ? `<button type="button" class="we-clear">Clear</button>` : ""}<button type="button" class="we-cancel">Cancel</button></span>
         <p class="we-note">Both are optional. A time needs a day.</p>
       </div>` : "";
-    const dir = `<a class="dir" href="${esc(window.NRA_directionsHref ? NRA_directionsHref(x) : "")}" target="_blank" rel="noopener" aria-label="Get directions to ${esc(x.name)}">Get directions</a>`;
-    return `<li data-item="${esc(String(x.id))}">${tm}<span class="nm">${nm}${extra}${kind}${dir}</span><button type="button" class="when${x.visit_date ? " set" : ""}" data-when="${esc(String(x.id))}" aria-label="${x.visit_date ? "Change the day and time" : "Add a day and time"} for ${esc(x.name)}">${esc(whenTxt)}</button><button type="button" class="rm" data-rmi="${esc(String(x.id))}" aria-label="Remove ${esc(x.name)} from this trip" title="Remove from this trip">✕</button>${note}${edit}</li>`;
+    const gyg = x.kind === "daytrip" && window.NRA_tripTours ? ((tourCache[String(x.city||"").toLowerCase()] || {})[String(x.name||"").toLowerCase()] || "") : "";
+    const tours = gyg ? `<a class="tours" href="${esc(NRA_tripTours.href(gyg, "itinerary"))}" target="_blank" rel="noopener sponsored">${esc(x.name)} tours on GetYourGuide</a>` : "";
+    const dir = `<span class="links"><a class="dir" href="${esc(window.NRA_directionsHref ? NRA_directionsHref(x) : "")}" target="_blank" rel="noopener" aria-label="Get directions to ${esc(x.name)}">Get directions</a>${tours}</span>`;
+    return `<li data-item="${esc(String(x.id))}">${tm}<span class="nm">${nm}${extra}${kind}${stayLine}${dir}</span><button type="button" class="when${x.visit_date ? " set" : ""}" data-when="${esc(String(x.id))}" aria-label="${x.visit_date ? "Change the day and time" : "Add a day and time"} for ${esc(x.name)}">${esc(whenTxt)}</button><button type="button" class="rm" data-rmi="${esc(String(x.id))}" aria-label="Remove ${esc(x.name)} from this trip" title="Remove from this trip">✕</button>${note}${edit}</li>`;
   }
   function refreshItinButtons(){
     document.querySelectorAll(`[data-saved-trip="${CSS.escape(String(savedOpen.tripId))}"]`).forEach(b => {
@@ -2558,14 +2578,16 @@
       b.innerHTML = itinBtnLabel(savedOpen.tripId, savedOpen.place);
     });
   }
-  async function saveWhen(id, date, time){
+  async function saveWhen(id, date, time, end){
     const sb = NRA_AUTH.client();
-    const { error } = await sb.from("trip_items").update({ visit_date: date || null, visit_time: (date && time) ? time : null }).eq("id", id);
-    if (error) return /visit_(date|time)/.test(error.message || "")
-      ? "Days and times can't be saved yet. Run trip-items-setup.sql again in Supabase to turn them on."
+    const row = { visit_date: date || null, visit_time: (date && time) ? time : null };
+    if (end !== undefined) row.visit_end = (date && end) ? end : null;   // places to stay: check-out
+    const { error } = await sb.from("trip_items").update(row).eq("id", id);
+    if (error) return /visit_(date|time|end)/.test(error.message || "")
+      ? "Dates can't be saved yet. Run trip-items-setup.sql again in Supabase to turn them on."
       : "Couldn't save that. Please try again.";
     const x = (savedItems[savedOpen.tripId] || []).find(i => String(i.id) === String(id));
-    if (x){ x.visit_date = date || null; x.visit_time = (date && time) ? time : null; }
+    if (x) Object.assign(x, row);
     return "";
   }
   function renderSavedModal(){
@@ -2579,10 +2601,18 @@
       $("saved-body").innerHTML = `<p class="saved-empty">Nothing saved here yet. On the ${esc(cityLabel(savedOpen.place))} guide, tap the green + beside any landmark, day trip or pick to save it to this trip.</p>`;
       return;
     }
-    const planned = list.filter(x => x.visit_date).sort((a, b) =>
+    const cityKey = String(savedOpen.place || "").toLowerCase();
+    if (window.NRA_tripTours && !tourCache[cityKey] && list.some(x => x.kind === "daytrip")){
+      const want = savedOpen;
+      tourCache[cityKey] = {};
+      NRA_tripTours.load(savedOpen.place).then(m => { tourCache[cityKey] = m || {}; if (savedOpen === want && Object.keys(tourCache[cityKey]).length) renderSavedModal(); });
+    }
+    const stays = list.filter(x => isStay(x) && x.visit_date).sort((a, b) => a.visit_date.localeCompare(b.visit_date));
+    const planned = list.filter(x => x.visit_date && !isStay(x)).sort((a, b) =>
       (a.visit_date + (a.visit_time || "")).localeCompare(b.visit_date + (b.visit_time || "")));
     const open = list.filter(x => !x.visit_date);
-    let html = `<p class="saved-hint">Give any saved place a day and a time to plan your visit. Both are optional.</p>`;
+    let html = `<p class="saved-hint">Give any saved place a day and a time, and places to stay their check-in and check-out dates. All optional.</p>`;
+    if (stays.length) html += `<div class="saved-sect">Where you're staying</div><ul class="saved-list">${stays.map(x => savedRow(x, false)).join("")}</ul>`;
     if (planned.length){
       html += `<div class="saved-sect">Planned</div>`;
       let day = "";
@@ -2593,12 +2623,13 @@
       });
     }
     if (open.length){
-      if (planned.length) html += `<div class="saved-sect">Not planned yet</div>`;
+      if (planned.length || stays.length) html += `<div class="saved-sect">Not planned yet</div>`;
       html += SAVED_CATS.map(cat => {
         const rows = open.filter(cat.test);
         return rows.length ? `<div class="saved-cat ${cat.k}">${cat.label}</div><ul class="saved-list">${rows.map(x => savedRow(x, false)).join("")}</ul>` : "";
       }).join("");
     }
+    if (html.includes('class="tours"')) html += `<p class="saved-aff">Tour links open GetYourGuide. They are affiliate links: they cost you nothing extra and help keep Never Roam Alone free.</p>`;
     $("saved-body").innerHTML = html;
 
     $("saved-body").querySelectorAll("[data-when]").forEach(btn => btn.addEventListener("click", () => {
@@ -2608,23 +2639,33 @@
     const ed = $("saved-body").querySelector(".when-edit");
     if (ed){
       const id = ed.closest("[data-item]").dataset.item;
-      const dIn = ed.querySelector(".we-date"), tIn = ed.querySelector(".we-time");
+      const dIn = ed.querySelector(".we-date"), tIn = ed.querySelector(".we-time"), eIn = ed.querySelector(".we-end");
       const r = stopRangeFor(savedOpen.tripId, savedOpen.place);
+      if (eIn && !dIn.value && !eIn.value){ if (r.min && r.max && r.max > r.min){ dIn.value = r.min; eIn.value = r.max; } }   // a new stay starts as the whole stop
+      let endPicker = null;
       if (window.flatpickr) flatpickr(dIn, { dateFormat: "Y-m-d", altInput: true, altFormat: "D, M j", minDate: r.min, maxDate: r.max,
-        defaultDate: dIn.value || null, onOpen: (sd, ds, inst) => { if (!dIn.value && r.min) inst.jumpToDate(r.min); } });
+        defaultDate: dIn.value || null, onOpen: (sd, ds, inst) => { if (!dIn.value && r.min) inst.jumpToDate(r.min); },
+        onChange: (sd, ds) => { if (endPicker && ds){ endPicker.set("minDate", ds); if (eIn.value && eIn.value <= ds) endPicker.clear(); } } });
+      if (eIn && window.flatpickr) endPicker = flatpickr(eIn, { dateFormat: "Y-m-d", altInput: true, altFormat: "D, M j", minDate: dIn.value || r.min, maxDate: r.max,
+        defaultDate: eIn.value || null, onOpen: (sd, ds, inst) => { if (!eIn.value && (dIn.value || r.min)) inst.jumpToDate(dIn.value || r.min); } });
       const note = ed.querySelector(".we-note");
       const warn = msg => { note.textContent = msg; note.classList.add("err"); };   // shown in the box, not behind the popup
-      const done = async (date, time) => {
+      const done = async (date, time, end) => {
         ed.querySelectorAll("button").forEach(b => b.disabled = true);
-        const err = await saveWhen(id, date, time);
+        const err = await saveWhen(id, date, time, end);
         if (!err){ whenOpen = null; renderSavedModal(); }
         else { warn(err); ed.querySelectorAll("button").forEach(b => b.disabled = false); }
       };
       ed.querySelector(".we-save").addEventListener("click", () => {
+        if (eIn){
+          if (eIn.value && !dIn.value){ warn("Pick a check-in day first."); return; }
+          if (eIn.value && eIn.value <= dIn.value){ warn("Check-out has to be after check-in."); return; }
+          done(dIn.value, "", eIn.value); return;
+        }
         if (tIn.value && !dIn.value){ warn("Pick a day for that time first."); return; }
         done(dIn.value, tIn.value);
       });
-      const clr = ed.querySelector(".we-clear"); if (clr) clr.addEventListener("click", () => done("", ""));
+      const clr = ed.querySelector(".we-clear"); if (clr) clr.addEventListener("click", () => done("", "", eIn ? "" : undefined));
       ed.querySelector(".we-cancel").addEventListener("click", () => { whenOpen = null; renderSavedModal(); });
     }
     $("saved-body").querySelectorAll("[data-rmi]").forEach(btn => btn.addEventListener("click", async () => {
