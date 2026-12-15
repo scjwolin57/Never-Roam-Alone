@@ -307,6 +307,9 @@
   .saved-list .when.set{border-style:solid;background:rgba(63,81,56,.08)}
   .saved-list .when:hover{background:var(--green);color:#fff;border-color:var(--green)}
   .saved-list .rm{margin-left:0}
+  .saved-list a.dir{flex-basis:100%;font-size:.76rem;font-weight:700;color:var(--green);text-decoration:none;white-space:nowrap;overflow-wrap:normal}
+  .saved-list a.dir::after{content:" \2192"}
+  .saved-list a.dir:hover{color:var(--coral);text-decoration:underline}
   .when-edit{flex-basis:100%;display:flex;align-items:flex-end;gap:8px 10px;flex-wrap:wrap;background:rgba(63,81,56,.06);padding:10px;margin-top:4px}
   .when-edit label{display:flex;flex-direction:column;gap:3px;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
   .when-edit input{font:inherit;font-size:.88rem;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;border:1px solid rgba(63,81,56,.4);background:#fff;padding:6px 8px;border-radius:0;width:140px;max-width:100%}
@@ -731,6 +734,7 @@
 <script src="auth.js"></script>
 <script src="share.js" defer></script>
 <script src="trip-add.js"></script>
+<script src="trip-directions.js"></script>
 <script src="destinations.js"></script>
 <!-- Perf: the two biggest data files are deferred — they download in parallel
      but no longer block the page. Both are only read at interaction time
@@ -2545,7 +2549,8 @@
         <span class="we-btns"><button type="button" class="we-save">Save</button>${x.visit_date ? `<button type="button" class="we-clear">Clear</button>` : ""}<button type="button" class="we-cancel">Cancel</button></span>
         <p class="we-note">Both are optional. A time needs a day.</p>
       </div>` : "";
-    return `<li data-item="${esc(String(x.id))}">${tm}<span class="nm">${nm}${extra}${kind}</span><button type="button" class="when${x.visit_date ? " set" : ""}" data-when="${esc(String(x.id))}" aria-label="${x.visit_date ? "Change the day and time" : "Add a day and time"} for ${esc(x.name)}">${esc(whenTxt)}</button><button type="button" class="rm" data-rmi="${esc(String(x.id))}" aria-label="Remove ${esc(x.name)} from this trip" title="Remove from this trip">✕</button>${note}${edit}</li>`;
+    const dir = `<a class="dir" href="${esc(window.NRA_directionsHref ? NRA_directionsHref(x) : "")}" target="_blank" rel="noopener" aria-label="Get directions to ${esc(x.name)}">Get directions</a>`;
+    return `<li data-item="${esc(String(x.id))}">${tm}<span class="nm">${nm}${extra}${kind}${dir}</span><button type="button" class="when${x.visit_date ? " set" : ""}" data-when="${esc(String(x.id))}" aria-label="${x.visit_date ? "Change the day and time" : "Add a day and time"} for ${esc(x.name)}">${esc(whenTxt)}</button><button type="button" class="rm" data-rmi="${esc(String(x.id))}" aria-label="Remove ${esc(x.name)} from this trip" title="Remove from this trip">✕</button>${note}${edit}</li>`;
   }
   function refreshItinButtons(){
     document.querySelectorAll(`[data-saved-trip="${CSS.escape(String(savedOpen.tripId))}"]`).forEach(b => {
