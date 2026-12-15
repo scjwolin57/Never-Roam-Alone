@@ -232,7 +232,6 @@ window.NRA_LANDMARK_PHOTOS = {
     null,
     {img:"images/landmarks/malabo-central-market.webp", page:"https://commons.wikimedia.org/wiki/File:Mercado_Central,_Malabo_City,_Equatorial_Guinea.jpg", credit:"Sascha Grabow www.saschagrabow.com / CC BY-SA 4.0"},
     {img:"images/landmarks/malabo-presidential-palace.webp", page:"https://commons.wikimedia.org/wiki/File:Presidential_palace_in_malabo_equatorial_guinea.png", credit:"Ventosear / CC BY-SA 4.0"},
-    null,
     {img:"images/landmarks/malabo-colonial-old-town.webp", page:"https://commons.wikimedia.org/wiki/File:Streetview_Malabo_1.jpg", credit:"Denis Barthel / CC BY-SA 3.0"},
     {img:"images/landmarks/malabo-pico-basile-park.webp", page:"https://commons.wikimedia.org/wiki/File:Pico_Basil%C3%A9.jpg", credit:"Serge Moons / CC BY-SA 3.0"},
     {img:"images/landmarks/malabo-arena-malabo.webp", page:"https://commons.wikimedia.org/wiki/File:Estadio_de_Malabo_Equatorial_Guinea.JPG", credit:"Tadpolefarmer at English Wikipedia / Public domain"},
