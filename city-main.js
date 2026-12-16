@@ -143,10 +143,7 @@ function buildVisitSection(cityName){
         <div class="stay-days"><b>${n}</b> <span>${unit}</span></div>
         <div class="stay-label">${t.label}</div>
         <div class="stay-blurb">${t.blurb}</div>
-        <div class="stay-rate">
-          <div class="stay-rate-q"><span>Have you visited before?</span> <span>This timeframe is:</span></div>
-          ${voteWidgetHTML({type:"stay_card", id:`${cityAttr}:${i}`, city:cityAttr, extraClass:"stay-vote", size:13, upText:"Accurate", downText:"Not accurate"})}
-        </div>
+        ${voteRateHTML({type:"stay_card", id:`${cityAttr}:${i}`, city:cityAttr, extraClass:"stay-vote", rateClass:"stay-rate"})}
       </div>`;
   }).join("");
   return `
@@ -502,6 +499,8 @@ const INFO_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" s
    built to avoid. These two names stay as thin aliases so every call site
    already written against them (13 surfaces) needs no further changes. */
 function voteWidgetHTML(opts){ return NRA_VOTES.widgetHTML(opts); }
+/* The rating section: question + labelled buttons, wording per vote type in votes.js (Jeff, 2026-12-15) */
+function voteRateHTML(opts){ return NRA_VOTES.rateHTML(opts); }
 function voteStarHTML(opts){ return NRA_VOTES.starHTML(opts); }
 
 /* The signed-in member's session token, sent with the event and interview forms so approving the
@@ -1144,7 +1143,7 @@ function buildAdvisoryBanner(c, cityAdv){
 
   /* "+ Add to trip" on a landmark, day trip or pick (2026-10-22): trip-add.js's item mode saves it to a trip that
      stops in this city, or starts a new trip with this city as the first stop. Rows live in Supabase trip_items. */
-  const tripItemBtn = o => `<button type="button" class="trip-item-btn" data-trip-item data-kind="${o.kind}" data-name="${escB(o.name)}" data-city="${escB(c.city)}" data-country="${escB(c.country)}" data-section="${escB(o.section || '')}" data-hood="${escB(o.hood || '')}" data-note="${escB(String(o.note || '').replace(/<[^>]*>/g, '').slice(0, 400))}" data-map="${escB(o.map || '')}" title="Add ${escB(o.name)} to a trip" aria-label="Add ${escB(o.name)} to a trip"></button>`;
+  const tripItemBtn = o => `<button type="button" class="trip-item-btn" data-trip-item data-kind="${o.kind}" data-name="${escB(o.name)}" data-city="${escB(c.city)}" data-country="${escB(c.country)}" data-section="${escB(o.section || '')}" data-hood="${escB(o.hood || '')}" data-note="${escB(String(o.note || '').replace(/<[^>]*>/g, '').slice(0, 400))}" data-map="${escB(o.map || '')}" title="Add ${escB(o.name)} to a trip" aria-label="Add ${escB(o.name)} to a trip"><span class="tib-add">Add to trip</span><span class="tib-done">In a trip</span></button>`;
   /* One venue row: label pill styled like the lodging tiers, name linked to Maps, one-line note. */
   /* A pick with `near` (source hood index) sits in a nearby neighborhood: the map link uses that hood and the row carries a flag.
      `near` equal to the pick's own hood index means just outside that hood's boundary (decisions.md 2026-09-24). */
@@ -1163,13 +1162,13 @@ function buildAdvisoryBanner(c, cityAdv){
   const byHTML = p => p.by ? ` <a class="pick-by" href="roamer.html?id=${encodeURIComponent(p.by)}" data-roamer="${escB(p.by)}" title="Suggested by this Roamer. See their profile"><span class="pick-by-av" aria-hidden="true">R</span><span class="pick-by-name">Roamer</span></a>` : '';
   const pickRows = (list, meta, hoodName, i, kind) => list.map(p => {
     const m = meta[p.k] || { label: p.k, c: "#5c6933" };
-    const vote = voteWidgetHTML({type:"recommendation", id:`${c.city}:${i}:${kind}:${p.n}`, city:c.city, extraClass:"fl-vote pick-vote", size:13});
-    return `<div class="lodge-row pick-row"><span class="lodge-tier pick-kind" style="background:${m.c}">${escB(m.label)}</span><span class="bar-info">${tripItemBtn({kind:'place', name:p.n, section:kind, hood:nearHood(p, i) || hoodName, note:p.d, map:pickMapHref(p, nearHood(p, i) || hoodName)})} <a class="bar-name" href="${pickMapHref(p, nearHood(p, i) || hoodName)}" target="_blank" rel="noopener">${escB(p.n)}</a>${p.d ? ` <span class="bar-note">&mdash; ${escB(p.d)}</span>` : ''}${nearFlag(p, i)}${byHTML(p)}</span>${vote}</div>`;
+    const vote = voteRateHTML({type:"recommendation", id:`${c.city}:${i}:${kind}:${p.n}`, city:c.city, extraClass:"pick-vote", q:kind === 'stay' ? ["Have you stayed at this hotel?", "You:"] : undefined});
+    return `<div class="lodge-row pick-row"><span class="lodge-tier pick-kind" style="background:${m.c}">${escB(m.label)}</span>${tripItemBtn({kind:'place', name:p.n, section:kind, hood:nearHood(p, i) || hoodName, note:p.d, map:pickMapHref(p, nearHood(p, i) || hoodName)})}<span class="bar-info"><a class="bar-name" href="${pickMapHref(p, nearHood(p, i) || hoodName)}" target="_blank" rel="noopener">${escB(p.n)}</a>${p.d ? ` <span class="bar-note">&mdash; ${escB(p.d)}</span>` : ''}${nearFlag(p, i)}${byHTML(p)}</span>${vote}</div>`;
   }).join('');
   const barRows = (list, hoodName, i) => list.map(b => {
     const meta = BAR_KIND_META[b.k] || { label: b.k, emoji: '' };
-    const vote = voteWidgetHTML({type:"recommendation", id:`${c.city}:${i}:bar:${b.n}`, city:c.city, extraClass:"fl-vote pick-vote", size:13});
-    return `<div class="bar-row"><span class="bar-kind" title="${escB(meta.label)}">${meta.emoji} ${escB(meta.label)}</span><span class="bar-info">${tripItemBtn({kind:'place', name:b.n, section:'bars', hood:nearHood(b, i) || hoodName, note:b.d, map:pickMapHref(b, nearHood(b, i) || hoodName)})} <a class="bar-name" href="${pickMapHref(b, nearHood(b, i) || hoodName)}" target="_blank" rel="noopener">${escB(b.n)}</a>${b.d ? ` <span class="bar-note">&mdash; ${escB(b.d)}</span>` : ''}${nearFlag(b, i)}${byHTML(b)}</span>${vote}</div>`;
+    const vote = voteRateHTML({type:"recommendation", id:`${c.city}:${i}:bar:${b.n}`, city:c.city, extraClass:"pick-vote"});
+    return `<div class="bar-row"><span class="bar-kind" title="${escB(meta.label)}">${meta.emoji} ${escB(meta.label)}</span>${tripItemBtn({kind:'place', name:b.n, section:'bars', hood:nearHood(b, i) || hoodName, note:b.d, map:pickMapHref(b, nearHood(b, i) || hoodName)})}<span class="bar-info"><a class="bar-name" href="${pickMapHref(b, nearHood(b, i) || hoodName)}" target="_blank" rel="noopener">${escB(b.n)}</a>${b.d ? ` <span class="bar-note">&mdash; ${escB(b.d)}</span>` : ''}${nearFlag(b, i)}${byHTML(b)}</span>${vote}</div>`;
   }).join('');
   /* Stay picks from Roamers use the lodging tier as their kind (High-end / Mid-range / Budget), labelled like the tier tags. */
   const LODGE_META = Object.fromEntries(LODGE_TIERS.map(t => [t.k, { label: t.label, c: t.c }]));
@@ -1218,8 +1217,8 @@ function buildAdvisoryBanner(c, cityAdv){
               ${roamerGroup('cafes', i, name, l => pickRows(l, CAFE_KIND_META, name, i, 'cafes'))}
               ${suggestBtn('cafes', i, 'Suggest a coffee or takeaway spot')}
             </div>`;
-    const lodgeVote = (kind, n) => voteWidgetHTML({type:"recommendation", id:`${c.city}:${i}:lodge:${kind}:${n}`, city:c.city, extraClass:"fl-vote pick-vote", size:13});
-    const lodgeRows = (function(){ const raw = (CITY_LODGING[c.city] && CITY_LODGING[c.city][i]) || [], picks = raw.filter(Boolean); /* a tier left empty (its hotel replaced by a Roamer pick, 2026-10-20) is skipped; the others keep their labels */ if (raw.length >= 3) { return LODGE_TIERS.map((t, ti) => raw[ti] ? `<div class="lodge-row"><span class="lodge-tier" style="background:${t.c}">${t.label}</span><span class="lodge-name">${tripItemBtn({kind:'place', name:raw[ti], section:'stay', hood:name, note:t.label})} ${raw[ti]}</span>${lodgeVote(t.k, ti)}</div>` : '').join(''); } return picks.map((n, ni) => `<div class="lodge-row lodge-row-plain"><span class="lodge-name">${tripItemBtn({kind:'place', name:n, section:'stay', hood:name})} ${n}</span>${lodgeVote('plain', ni)}</div>`).join(''); })();
+    const lodgeVote = (kind, n) => voteRateHTML({type:"recommendation", id:`${c.city}:${i}:lodge:${kind}:${n}`, city:c.city, extraClass:"pick-vote", q:["Have you stayed at this hotel?", "You:"]});
+    const lodgeRows = (function(){ const raw = (CITY_LODGING[c.city] && CITY_LODGING[c.city][i]) || [], picks = raw.filter(Boolean); /* a tier left empty (its hotel replaced by a Roamer pick, 2026-10-20) is skipped; the others keep their labels */ if (raw.length >= 3) { return LODGE_TIERS.map((t, ti) => raw[ti] ? `<div class="lodge-row"><span class="lodge-tier" style="background:${t.c}">${t.label}</span>${tripItemBtn({kind:'place', name:raw[ti], section:'stay', hood:name, note:t.label})}<span class="lodge-name">${raw[ti]}</span>${lodgeVote(t.k, ti)}</div>` : '').join(''); } return picks.map((n, ni) => `<div class="lodge-row lodge-row-plain">${tripItemBtn({kind:'place', name:n, section:'stay', hood:name})}<span class="lodge-name">${n}</span>${lodgeVote('plain', ni)}</div>`).join(''); })();
     const stayHTML = `
             <div class="hood-lodging">
               <p class="hood-bars-head">Where to stay</p>
@@ -1233,9 +1232,9 @@ function buildAdvisoryBanner(c, cityAdv){
             <div class="hood-panel-head">
               <h3>${name}</h3>${tagHTML}
               <a class="hood-map-text" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ', ' + c.city)}" target="_blank" rel="noopener">View on a map &rarr;</a>
-              <div class="hood-panel-tools">${voteWidgetHTML({type:"hood_photo", id:`${c.city}:${i}`, city:c.city, extraClass:"hood-vote", size:15, icon:"heart"})}</div>
             </div>
             <p class="hood-desc">${(CITY_HOOD_DESC[c.city] && CITY_HOOD_DESC[c.city][i]) ? CITY_HOOD_DESC[c.city][i] : `Placeholder — a short overview of ${name} will go here: the vibe, who it suits, and what's nearby.`}</p>
+            ${voteRateHTML({type:"hood_photo", id:`${c.city}:${i}`, city:c.city, extraClass:"hood-vote", size:14, icon:"heart", rateClass:"vote-rate-row hood-rate"})}
             <div class="hood-groups">${stayHTML}${eatHTML}${cafeHTML}${barsHTML}</div>
           </div>
         </div>`;
@@ -1254,7 +1253,7 @@ function buildAdvisoryBanner(c, cityAdv){
             <p class="avoid-name">${a.area}</p>
             <p class="avoid-reason">${a.reason}</p>
             ${a.q ? `<a class="avoid-map-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.q + ', ' + c.city)}" target="_blank" rel="noopener">View on map &rarr;</a>` : ''}
-            ${voteWidgetHTML({type:"safety_note", id:`${c.city}:avoid:${ai}`, city:c.city, extraClass:"fl-vote", size:13})}
+            ${voteRateHTML({type:"safety_note", id:`${c.city}:avoid:${ai}`, city:c.city})}
           </div>`).join('')}
       </div>` : '';
 
@@ -1400,10 +1399,7 @@ function buildAdvisoryBanner(c, cityAdv){
               <div class="cc-tier"><span class="k">High-end</span><span class="v">${fmtPrice(tiers.h, code)}</span></div>
             </div>
             <div class="cc-inc"><span class="cc-inc-k">Include</span>${chip("csnap-alcohol-toggle", csnapIncludeAlcohol, "Alcohol", alcoholProhibited, alcoholProhibited ? "Alcohol is prohibited in this city, so it isn't included in the estimate" : "")}${chip("csnap-activities-toggle", csnapIncludeActivities, "Activities &amp; tours")}${chip("csnap-solo-toggle", csnapSolo, "Traveling solo")}</div>
-            <div class="cc-rate">
-              <div class="stay-rate-q"><span>Have you visited before?</span> <span>These estimates are:</span></div>
-              ${voteWidgetHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"stay-vote cc-vote", size:13, upText:"Fairly accurate", downText:"Not very accurate"})}
-            </div>
+            ${voteRateHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"cc-vote", rateClass:"cc-rate"})}
           </div>`;
   }
 
@@ -1775,7 +1771,7 @@ function buildAdvisoryBanner(c, cityAdv){
       ? `<a href="city.html?city=${encodeURIComponent(t.name)}">${t.name}</a>`
       : t.name;
     const more = t.featured ? `<span class="dtcard-link">See guide &rarr;</span>` : "";
-    const vote = voteWidgetHTML({type:"daytrip", id:`${c.city}:${t.name}`, city:c.city, extraClass:"dtcard-vote", size:14});
+    const vote = voteRateHTML({type:"daytrip", id:`${c.city}:${t.name}`, city:c.city, extraClass:"dtcard-vote", rateClass:"dtcard-rate"});
     /* hero photo: Commons, location-checked, credited like the landmark cards. A trip with no verified photo shows a
        placeholder with a "Contribute a photo" button instead, never a filler image (Jeff, 2026-09-30). */
     const tn = String(t.name).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -1789,13 +1785,14 @@ function buildAdvisoryBanner(c, cityAdv){
     return `
         <div class="dtcard">${ph}
           <div class="dtcard-head">
-            <div class="dtcard-name">${link} ${tripItemBtn({kind:'daytrip', name:t.name, section:tier || '', note:t.blurb, map:'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ', ' + (t.country || c.country))})}</div>
-            ${vote}
+            <div class="dtcard-name">${link}</div>
           </div>
           <div class="dtcard-country">${t.country}</div>
           ${dtAlertHTML(t.alert)}
           <p class="dtcard-blurb">${t.blurb}</p>
           ${more}
+          <div class="dtcard-add">${tripItemBtn({kind:'daytrip', name:t.name, section:tier || '', note:t.blurb, map:'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ', ' + (t.country || c.country))})}</div>
+          ${vote}
           ${dtTourHTML(t)}
         </div>`;
   }
@@ -1817,11 +1814,9 @@ function buildAdvisoryBanner(c, cityAdv){
             </div>`;
         /* votes are keyed by the landmark's name, not its slot, so removing or reordering a landmark never moves
            another landmark's votes (Jeff, 2026-09-24) */
-        const lmkStar = voteStarHTML({type:"landmark", id:`${c.city}:${l[0]}:star`, city:c.city, extraClass:"lmk-vote-row", size:15,
-          label:"Mark as a must-not-miss attraction"});
+
         /* the star goes inside the widget so it sits left of the "i" hint (Jeff, 2026-09-23) */
-        const lmkVote = voteWidgetHTML({type:"landmark", id:`${c.city}:${l[0]}`, city:c.city, extraClass:"lmk-vote-row", size:14,
-          beforeHint: lmkStar});
+        const lmkVote = voteRateHTML({type:"landmark", id:`${c.city}:${l[0]}`, starId:`${c.city}:${l[0]}:star`, city:c.city, extraClass:"lmk-vote-row", rateClass:"lmk-rate"});
         return `
         <div class="lmk-card" data-lmk-idx="${i}">
           ${photoHTML}
@@ -1830,7 +1825,8 @@ function buildAdvisoryBanner(c, cityAdv){
             <div class="lmk-body">
               <a class="lmk-name" href="${mapHref}" target="_blank" rel="noopener">${l[0]}</a>
               <p class="lmk-desc">${l[1]}</p>
-              <div class="lmk-vote-wrap">${tripItemBtn({kind:'landmark', name:l[0], note:l[1], map:mapHref})}${lmkVote}</div>
+              <div class="lmk-vote-wrap">${tripItemBtn({kind:'landmark', name:l[0], note:l[1], map:mapHref})}</div>
+              ${lmkVote}
             </div>
           </div>
         </div>`;
@@ -1890,7 +1886,7 @@ function buildAdvisoryBanner(c, cityAdv){
         <div class="hero-fav-row">
           <div class="hero-visitors-wrap">
             <div class="chip"><b>${c.est?'~':''}${num}M</b><span>annual int'l ${c.est?'<span style="white-space:nowrap">visitors \u00b7 est.</span>':'visitors'}</span></div>
-            ${voteWidgetHTML({type:"visitors", id:c.city, city:c.city, extraClass:"vote-boxed"})}
+            ${voteRateHTML({type:"visitors", id:c.city, city:c.city, extraClass:"vote-boxed", size:14, rateClass:"hero-rate"})}
           </div>
           <div class="hero-fav-wrap">
             <button type="button" class="hero-fav" id="hero-fav-btn" data-fav-city="${c.city.replace(/"/g,'&quot;')}" data-fav-country="${c.country.replace(/"/g,'&quot;')}" title="Save to Favorites" aria-label="Save ${c.city} to Favorites"><span class="hero-fav-icon">&#9825;</span><span class="hero-fav-label">Favorite</span></button>
@@ -2403,7 +2399,7 @@ function buildAdvisoryBanner(c, cityAdv){
       }
       /* Votes only apply to a past event — whether it was worth attending
          is only knowable after the fact. */
-      const vote = ev.isPast ? voteWidgetHTML({type:"event", id:ev.id, city:CITY, extraClass:"fl-vote"}) : "";
+      const vote = ev.isPast ? voteRateHTML({type:"event", id:ev.id, city:CITY}) : "";
       return `<div class="evt-item">` +
         (ev.poster_url ? `<a class="evt-poster" href="${esc(ev.poster_url)}" target="_blank" rel="noopener"><img src="${esc(ev.poster_url)}" alt="Poster for ${esc(ev.name)}" loading="lazy"></a>` : "") +
         `<div class="evt-body">` +
@@ -2874,13 +2870,14 @@ function buildAdvisoryBanner(c, cityAdv){
 
     function card(r){
       const all = pairs(r);
-      const vote = voteWidgetHTML({type:"insight", id:r.id, city:c.city, extraClass:"fl-vote"});
+      const vote = voteRateHTML({type:"insight", id:r.id, city:c.city});
       /* like / dislike in the top right corner, beside the name (Jeff, 2026-10-21) */
       return `<article class="ins-card">` +
           `<div class="ins-head"><div class="ins-head-text"><div class="ins-who">${esc(r.name)}</div><div class="ins-when">${esc(when(r))}</div>` +
-          (aboutLine(r) ? `<div class="ins-when">${esc(aboutLine(r))}</div>` : "") + `</div>${vote}</div>` +
+          (aboutLine(r) ? `<div class="ins-when">${esc(aboutLine(r))}</div>` : "") + `</div></div>` +
           qa(all, 2) +
           (all.length > 2 ? `<button type="button" class="ins-link" data-ins-read="${esc(r.id)}">Read the full interview &rarr;</button>` : "") +
+          vote +
         `</article>`;
     }
     function paintList(type, showAll){
@@ -3562,7 +3559,7 @@ function buildAdvisoryBanner(c, cityAdv){
       const meta = [g.kind ? esc(g.kind) : null, g.chain ? "chain price" : null, d != null ? (d < 1 ? Math.round(d * 1000) + " m" : d.toFixed(1) + " km") + " away" : null].filter(Boolean).join(" &middot; ");
       const map = typeof g.lat === "number" ? `https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}` : (g.src || "#");
       const gid = `${g.n}|${typeof g.lat === "number" ? g.lat.toFixed(5) + "," + g.lng.toFixed(5) : (g.hood || "city")}`;
-      const vote = voteWidgetHTML({type:"gym", id:gid, city:c.city, extraClass:"fl-vote", size:13});
+      const vote = voteRateHTML({type:"gym", id:gid, city:c.city});
       return `<li class="fl-res"><span class="fl-n">${esc(g.n)}</span> &middot; <a href="${map}" target="_blank" rel="noopener">Map &rarr;</a><span class="fl-m">${bits.join(" &middot; ") || "pass available"}${meta ? " &middot; " + meta : ""}${g.src ? ` &middot; <a href="${esc(g.src)}" target="_blank" rel="noopener">source</a>` : ""}</span>${vote}</li>`;
     });
     return `<ul class="fl-list">${rows.join("")}</ul>`;
@@ -3613,7 +3610,7 @@ function buildAdvisoryBanner(c, cityAdv){
                     d != null ? (d < 1 ? Math.round(d * 1000) + " m" : d.toFixed(1) + " km") + " away" : null,
                     pt.key === "city" && hoods[x.hood] ? flEsc(hoods[x.hood]) : null].filter(Boolean).join(" &middot; ");
       const lid = `${x.n}|${typeof x.lat === "number" ? x.lat.toFixed(5) + "," + x.lng.toFixed(5) : (x.hood || "city")}`;
-      const vote = voteWidgetHTML({type:"laundromat", id:lid, city:c.city, extraClass:"fl-vote", size:13});
+      const vote = voteRateHTML({type:"laundromat", id:lid, city:c.city});
       return `<li><span class="fl-n">${flEsc(shortName)}</span>${kindTag}${meta ? `<span class="fl-m">${meta}</span>` : ""}<a class="fl-mapbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">See it on a map &rarr;</a>${vote}</li>`;
     });
     return `<p class="fl-sub">Laundromats${pt.key === "city" ? "" : " in " + near}</p><ul class="fl-list fl-lm">${rows.join("")}</ul><p class="fl-credit">Laundromat listings: Overture Maps Foundation (open data).</p>`;
@@ -3829,7 +3826,8 @@ function buildAdvisoryBanner(c, cityAdv){
         <span class="food-place-name">${p.name}</span><span class="food-place-area">${p.area}</span>
         <p class="food-place-note">${p.note}</p>
         <a class="food-place-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ", " + p.area + ", " + c.city)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
-        ${voteWidgetHTML({type:"food_place", id:`${it.name}|${p.name}`, city:c.city, extraClass:"fl-vote", size:13})}
+        <div class="food-place-add">${tripItemBtn({kind:'place', name:p.name, section:it.type === 'drink' ? 'bars' : 'eat', hood:p.area, note:`${it.name}: ${p.note}`, map:'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name + ', ' + p.area + ', ' + c.city)})}</div>
+        ${voteRateHTML({type:"food_place", id:`${it.name}|${p.name}`, city:c.city})}
       </div>`).join("")}
       <div class="food-rec-row">Want to submit a recommendation for a great ${it.name} in ${c.city}?<br><button type="button" class="food-rec-btn" onclick="openFoodSuggest(${idx})">Submit a recommendation</button></div>
       <p class="food-contrib-row">Have a photo of ${it.name}?<button type="button" class="food-contrib-btn" data-contrib-kind="food-dish" data-contrib-subject="${it.name.replace(/"/g,'&quot;')}" data-contrib-idx="${idx}">Contribute one</button></p>
@@ -3868,7 +3866,7 @@ function buildAdvisoryBanner(c, cityAdv){
     } else if (NOTE_MODALS[title] && cityNotes[NOTE_MODALS[title]]) {
       modalBody.innerHTML = `<p class="note-text">${cityNotes[NOTE_MODALS[title]]}</p>`;
       if (title === "Safety notes") {
-        modalBody.innerHTML += voteWidgetHTML({type:"safety_note", id:`${c.city}:note`, city:c.city, extraClass:"csnap-vote"});
+        modalBody.innerHTML += voteRateHTML({type:"safety_note", id:`${c.city}:note`, city:c.city, extraClass:"csnap-vote"});
         if (window.NRA_VOTES) NRA_VOTES.mountAll(modalBody);
       }
     } else if (SCORE_GUIDES[title]) {

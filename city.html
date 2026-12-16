@@ -78,6 +78,11 @@
   .hero-visitors-wrap .vote-btn.vote-down{background:rgba(181,73,44,.5)}
   .hero-visitors-wrap .vote-btn:hover{border-color:#fff;color:#fff}
   .hero-visitors-wrap .note-btn{color:#fff;opacity:.7}
+  /* hero rating section: the question in white over the photo, no line, boxed buttons (2026-12-15) */
+  .hero-rate{margin:0;padding:0;border:0}
+  .hero-rate .vote-rate-q{color:#fff;opacity:.9;margin-bottom:4px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .hero-rate>.vote-widget{gap:4px;flex-wrap:nowrap}
+  .hero-rate .vote-btn{padding:4px 7px}
   .hero-visitors-wrap .note-btn:hover{opacity:1}
   .hero-fav{height:40px;flex-shrink:0;border-radius:0;background:rgba(255,255,255,.16);
     border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);color:#fff;font-size:1.2rem;line-height:1;
@@ -111,9 +116,8 @@
   /* "Have you visited before?" prompt with labelled Accurate / Not accurate votes along the card's foot (Jeff, 2026-12-14) */
   .stay-rate{margin-top:auto;padding-top:10px;border-top:1px dashed #e7e0d2}
   .stay-card .stay-blurb{margin-bottom:12px}
-  .stay-rate-q{font-size:.72rem;color:var(--muted);line-height:1.35;margin-bottom:6px}
-  .stay-rate-q span{white-space:nowrap}   /* breaks only between the two phrases */
-  .stay-vote{display:flex;justify-content:center;flex-wrap:nowrap;gap:4px}
+  /* the question and the button words come from votes.js rateHTML (.vote-rate-q, master.css) since 2026-12-15 */
+  .stay-rate>.stay-vote{display:flex;justify-content:center;flex-wrap:nowrap;gap:4px}
   .stay-vote .vote-btn{padding:3px 1px;gap:3px}
   .stay-vote .vote-text{font-size:clamp(.66rem,1.2vw,.76rem)}
   @media(max-width:980px){.stay-grid{grid-template-columns:repeat(2,1fr)}}   /* was 820px; four cards need ~980px to keep the vote row and both prompt phrases whole (2026-12-14) */
@@ -456,9 +460,11 @@
   .dtcard-country{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
   .dtcard-blurb{font-size:.86rem;line-height:1.4;color:var(--ink,#333);margin:0}
   .dtcard-link{display:inline-block;margin-top:10px;font-size:.76rem;font-weight:700;color:var(--green)}
-  .dtcard-name .trip-item-btn{margin-left:4px;vertical-align:-3px}
+  .food-place-add{margin-top:8px}   /* labelled + on each food popup place: a dish goes to Places to eat, a drink to Places to drink (2026-12-15) */
+  .dtcard-add{margin-top:10px}   /* labelled + ("Add to trip") on its own line above the rating section (2026-12-15) */
   .lmk-vote-wrap .trip-item-btn{margin-right:auto}   /* bottom left corner of the card */
-  .bar-info .trip-item-btn,.lodge-name .trip-item-btn{vertical-align:-4px;margin-right:2px}
+  /* picks: the labelled + sits on the tag line, at its right end (2026-12-15) */
+  .lodge-row>.trip-item-btn,.bar-row>.trip-item-btn{grid-column:2;grid-row:1;justify-self:end}
   /* name on the left, like / dislike across from it on the right (Jeff, 2026-09-24) */
   .dtcard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .dtcard-head .dtcard-name{min-width:0}
@@ -834,7 +840,8 @@
      first line, the venue name and note sit on their own line below (Jeff, 2026-09-24). */
   .lodge-row,.bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px}
   .lodge-row>.lodge-tier,.bar-row>.bar-kind{grid-column:1;grid-row:1;justify-self:start;max-width:100%}
-  .lodge-row>.pick-vote,.bar-row>.pick-vote{grid-column:2;grid-row:1;margin:0}
+  /* each pick's rating section ("Have you eaten or had a drink here? You:" / "Have you stayed at this hotel? You:", Recommend / Don't recommend) is its own line under the pick (Jeff, 2026-12-15) */
+  .lodge-row>.vote-rate,.bar-row>.vote-rate{grid-column:1/-1;margin-top:0;padding-top:4px}
   .lodge-row>.lodge-name,.lodge-row>.bar-info,.bar-row>.bar-info{grid-column:1/-1;grid-row:2;min-width:0}
   .lodge-row-plain>.lodge-name{grid-column:1;grid-row:1}   /* no tier tag: the name takes the first line beside the thumbs */
   /* Wider screens: tag, name and note, and thumbs on one line; the tag column is one width per card so names line up (Jeff, 2026-09-25). */
@@ -842,8 +849,8 @@
     .hood-lodging{--tag-w:84px}
     .hood-picks,.hood-bars{--tag-w:168px}
     .lodge-row,.bar-row{grid-template-columns:var(--tag-w) minmax(0,1fr) auto;align-items:start;gap:4px 14px}
+    .lodge-row>.trip-item-btn,.bar-row>.trip-item-btn{grid-column:3}
     .lodge-row>.lodge-name,.lodge-row>.bar-info,.bar-row>.bar-info{grid-column:2;grid-row:1}
-    .lodge-row>.pick-vote,.bar-row>.pick-vote{grid-column:3}
     .lodge-row-plain>.lodge-name{grid-column:1/3}
   }
   .lodge-tier{flex-shrink:0;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
@@ -904,7 +911,6 @@
   .hood-map-text{font-size:.82rem;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
   .hood-map-text:hover{color:var(--coral)}
   .hood-panel-tools .hood-vote{margin:0}
-  .hood-panel-head{position:relative;padding-right:96px}
   .hood-panel-head .hood-panel-tools{position:absolute;top:4px;right:0;margin:0}
   .hood-tile .hood-tile-contrib{left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:2;white-space:nowrap;
     font-size:.6rem;padding:3px 7px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
@@ -949,6 +955,10 @@
   .hood-groups>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;border:1px solid var(--line-soft);padding:14px 16px}
   .hood-groups .hood-lodging,.hood-groups .hood-bars{margin-top:0;border-top:0;padding-top:0}
   .hood-picks{display:flex;flex-direction:column;gap:10px}
+  /* each pick (ours or a Roamer's) in its own light box so the places read apart (Jeff, 2026-12-15) */
+  .hood-groups .lodge-row,.hood-groups .bar-row{background:rgba(255,255,255,.6);border:1px solid rgba(43,36,23,.12);border-left:3px solid var(--green);padding:10px 12px}
+  .hood-groups .hood-lodging,.hood-groups .hood-picks,.hood-groups .hood-bars,.hood-groups .roamer-picks{gap:12px}
+  @media(max-width:420px){.hood-groups>*{padding:12px 10px}.hood-groups .lodge-row,.hood-groups .bar-row{padding:10px 8px}}   /* room for both rating buttons on one line at 320 */
   .lodge-tier.pick-kind{width:auto;min-width:84px;padding:3px 10px}
   /* "From Roamers": approved visitor suggestions listed under our picks in each stay / eat / coffee / drink card,
      with a Show / Hide text button; the member who sent one is credited with their profile picture, linked to

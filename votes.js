@@ -29,6 +29,9 @@
                         Used by every page — city.html and
                         post.html both call this instead of hand-writing SVG)
      starHTML(opts)   → builds a .vote-star-widget's markup
+     rateHTML(opts)   → the rating section: a short question and labelled
+                        buttons (wording in RATE, by vote type); every
+                        placement uses this since 2026-12-15
    ===================================================================== */
 window.NRA_VOTES = (function(){
   function signedIn(){ return !!(window.NRA_AUTH && NRA_AUTH.enabled && NRA_AUTH.user()); }
@@ -100,8 +103,49 @@ window.NRA_VOTES = (function(){
   function starHTML(opts){
     const s = opts.size || 15;
     const star = (PROMPTS[opts.type] || {}).star;
+    const txt = opts.text ? `<span class="vote-text">${escAttr(opts.text)}</span>` : "";
     return `<div class="vote-star-widget${opts.extraClass ? " " + opts.extraClass : ""}" data-vote-type="${escAttr(opts.type)}" data-vote-id="${escAttr(opts.id)}" data-vote-city="${escAttr(opts.city)}">
-    <button type="button" class="vote-star" aria-label="${escAttr(star || opts.label)}"><svg class="vote-star-icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${VOTE_STAR_PATH}"/></svg><span class="vote-count"></span></button>
+    <button type="button" class="vote-star" aria-label="${escAttr(star || opts.label)}"><svg class="vote-star-icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${VOTE_STAR_PATH}"/></svg>${txt}<span class="vote-count"></span></button>
+  </div>`;
+  }
+
+  /* -------------------------------------------------------------------
+     The rating section (Jeff, 2026-12-15): every like / dislike sits in a
+     section of its own with a short question and a word on each button,
+     like the stay cards and the cost estimator. One copy of the wording,
+     keyed by vote type. q = the question (two phrases, the line breaks only
+     between them), up / down = the button words, star = the star's word.
+     row: true lays the question and the buttons on one line (list rows:
+     picks, gyms, laundromats, food places). A placement can override q
+     (hotels and stay picks ask "Have you stayed at this hotel? You:").
+     ------------------------------------------------------------------- */
+  const RATE = {
+    visitors:       { q:["Have you visited before?", "Your time here was:"], up:"Great", down:"Not great" },
+    stay_card:      { q:["Have you visited before?", "This timeframe is:"], up:"Accurate", down:"Not accurate" },
+    cost_estimator: { q:["Have you visited before?", "These estimates are:"], up:"Fairly accurate", down:"Not very accurate" },
+    hood_photo:     { q:["Have you stayed here?", "This area is:"], up:"Great to stay in", down:"Stay elsewhere" },
+    recommendation: { q:["Have you eaten or had a drink here?", "You:"], up:"Recommend", down:"Don't recommend", row:true },
+    food_place:     { q:["Eaten here?"], up:"Recommend", down:"Don't recommend", row:true },
+    gym:            { q:["Used this gym?"], up:"Recommend", down:"Don't recommend", row:true },
+    laundromat:     { q:["Used this laundromat?"], up:"Recommend", down:"Don't recommend", row:true },
+    safety_note:    { q:["Have you been?", "This warning is:"], up:"Accurate", down:"Overstated" },
+    landmark:       { q:["Have you been?", "This sight is:"], up:"Worth it", down:"Not worth it", star:"Can't miss" },
+    daytrip:        { q:["Have you been?", "This day trip is:"], up:"Worth it", down:"Not worth it" },
+    event:          { q:["Did you go?", "This event was:"], up:"Great", down:"Not great" },
+    insight:        { q:["Was this interview", "helpful to you?"], up:"Helpful", down:"Not helpful" },
+    blog_article:   { q:["Was this article", "helpful to you?"], up:"Helpful", down:"Not helpful" }
+  };
+  /* opts: the widgetHTML opts (type, id, city, size, icon, extraClass) plus
+     optional q (override), rateClass (extra class on the section), starId
+     (adds the star, landmarks). */
+  function rateHTML(opts){
+    const r = RATE[opts.type] || {};
+    const q = opts.q || r.q || [];
+    const star = opts.starId && r.star ? starHTML({type:opts.type, id:opts.starId, city:opts.city, size:(opts.size || 13) + 1, text:r.star}) : "";
+    const w = widgetHTML(Object.assign({size:13}, opts, {upText:r.up, downText:r.down, beforeHint:star}));
+    return `<div class="vote-rate${r.row ? " vote-rate-row" : ""}${opts.rateClass ? " " + opts.rateClass : ""}">
+    <div class="vote-rate-q">${q.map(t => `<span>${escAttr(t)}</span>`).join(" ")}</div>
+    ${w}
   </div>`;
   }
 
@@ -306,5 +350,5 @@ window.NRA_VOTES = (function(){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHintPops);
   else initHintPops();
 
-  return { mount, mountStar, mountAll, widgetHTML, starHTML };
+  return { mount, mountStar, mountAll, widgetHTML, starHTML, rateHTML };
 })();

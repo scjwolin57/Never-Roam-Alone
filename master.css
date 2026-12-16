@@ -113,6 +113,23 @@ nav.links a.active{color:var(--teal);border-color:var(--coral)}
 /* Labelled votes (upText / downText): the word in the vote's own colour (votes.js, 2026-12-14) */
 .vote-labelled .vote-btn{gap:5px}
 .vote-text{font-size:.76rem;font-weight:700;white-space:nowrap}
+/* The rating section (votes.js rateHTML, Jeff 2026-12-15): every like / dislike in a section of its own,
+   a dashed line, a short question, then labelled buttons, like the stay cards. .vote-rate-row is the
+   tighter version for list rows (picks, gyms, laundromats, food places); centred like the cards (Jeff, 2026-12-15). */
+.vote-rate{margin-top:10px;padding-top:10px;border-top:1px dashed #e7e0d2;text-align:center;min-width:0}
+.vote-rate-q{font-size:.72rem;color:var(--muted);line-height:1.35;margin-bottom:6px}
+.vote-rate-q span{white-space:nowrap}   /* breaks only between the two phrases */
+.vote-rate>.vote-widget{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 10px}
+.vote-rate .vote-btn{padding:3px 1px}
+.vote-rate .vote-star{gap:5px;padding:3px 1px}
+.vote-rate-row{margin-top:6px;padding-top:5px}
+.vote-rate-row .vote-rate-q{margin-bottom:3px}
+.vote-rate-row>.vote-widget{flex-wrap:nowrap}
+@media(max-width:420px){   /* phones: smaller words and no space for an empty count, so both buttons fit on one line at 320 */
+  .vote-rate-row .vote-text{font-size:.7rem}
+  .vote-rate-row>.vote-widget{gap:2px 4px}
+  .vote-rate .vote-count:empty{display:none}
+}
 /* Info bubble on a label or a vote widget: hover on desktop, tap to toggle on
    touch. Lived in city.html until 2026-09-23; moved here so post.html and any
    other page with a vote widget shows it too. white-space:pre-line is what
