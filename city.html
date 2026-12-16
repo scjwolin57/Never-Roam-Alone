@@ -95,9 +95,13 @@
   .hero-fav[disabled]{opacity:.6;cursor:default}
   .hero-fav-wrap{position:relative;display:inline-flex}
   .hero-fav-count{position:absolute;top:100%;left:0;right:0;margin-top:2px;text-align:center;font-size:.58rem;color:#6b604c;letter-spacing:.04em;white-space:nowrap}
-  .hero-acts .trip-add-wrap{display:inline-flex}
-  @media(max-width:820px){.hero-acts{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
-    .hero-acts>*{min-width:0}.hero-act{width:100%;padding:0 6px;font-size:.8rem}}
+  .hero-acts .trip-add-wrap{display:inline-flex;align-items:center;gap:6px;position:relative}
+  .hero-acts .trip-hint{margin-left:0;color:var(--ink);position:static}   /* the note anchors to the Add to trip box, so it stays on screen */
+  .hero-acts .trip-hint::after{left:auto;right:0;transform:none}   /* the note opens leftward, inside the band */
+  @media(max-width:820px){.hero-acts{margin-left:0;width:100%;display:grid;grid-template-columns:1.3fr 1fr 1fr}
+    .hero-acts>*{min-width:0}.hero-act{width:100%;padding:0 6px;font-size:.8rem}
+    .hero-acts .trip-add-wrap{gap:4px}.hero-acts .trip-add-wrap .hero-act{flex:1;min-width:0}
+    .hero-acts .trip-hint::after{left:0;right:auto}}   /* first column: the note opens rightward, on screen */
   @media(max-width:640px){.hero-band{padding:12px 14px 18px;gap:12px}.hero-stat{padding-right:0;border-right:0;width:100%}}
   @media(max-width:359px){.hero-act{font-size:.74rem;gap:4px;padding:0 4px}.hero-stat b{font-size:1.35rem}}
 
