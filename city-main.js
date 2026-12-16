@@ -1878,25 +1878,25 @@ function buildAdvisoryBanner(c, cityAdv){
       ${heroPh && heroPh.page ? `<span class="hero-credit">Photo: <a href="${heroPh.page}" target="_blank" rel="noopener">${heroPh.credit ? heroPh.credit : /pexels\.com/.test(heroPh.page) ? "Pexels" : /unsplash\.com/.test(heroPh.page) ? "Unsplash" : "Wikimedia Commons"}</a></span>` : ""}
       <button type="button" class="photo-contrib" data-contrib-kind="city-hero" data-contrib-subject="${c.city.replace(/"/g,'&quot;')}">Contribute a photo</button>
       <div class="hero-inner">
-        <div class="crumb"><a href="${crumbHref}">${crumbText}</a> &nbsp;/&nbsp; ${c.country}</div>
-        ${_coordsLine}
+        <div class="crumb"><a href="cities.html">&larr;&nbsp;<span>City Guides</span></a> &nbsp;/&nbsp; <a href="index.html">Map</a></div>
         <h1>${c.city}</h1>
-        <div class="country">${c.country}</div>
+        <div class="country">${c.country}${_coordStr ? ` <span class="coords">${_coordStr}</span>` : ""}</div>
         <p class="tagline">${c.tagline}</p>
-        <div class="hero-fav-row">
-          <div class="hero-visitors-wrap">
-            <div class="chip"><b>${c.est?'~':''}${num}M</b><span>annual int'l ${c.est?'<span style="white-space:nowrap">visitors \u00b7 est.</span>':'visitors'}</span></div>
-            ${voteRateHTML({type:"visitors", id:c.city, city:c.city, extraClass:"vote-boxed", size:14, rateClass:"hero-rate"})}
-          </div>
-          <div class="hero-fav-wrap">
-            <button type="button" class="hero-fav" id="hero-fav-btn" data-fav-city="${c.city.replace(/"/g,'&quot;')}" data-fav-country="${c.country.replace(/"/g,'&quot;')}" title="Save to Favorites" aria-label="Save ${c.city} to Favorites"><span class="hero-fav-icon">&#9825;</span><span class="hero-fav-label">Favorite</span></button>
-            <span class="hero-fav-count" id="hero-fav-count"></span>
-          </div>
-        </div>
       </div>
     </div>
 
-    <div class="hero-back-bar" style="display:flex;gap:20px;flex-wrap:wrap"><a class="back back-guides" href="cities.html">&larr; Back to City Guides</a><a class="back" href="compare.html?a=${encodeURIComponent(c.city)}">Compare with another city <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px"><path d="M9.01 14H2v2h7.01v3L13 15l-3.99-4v3zm5.98-1v-3H22V8h-7.01V5L11 9l3.99 4z"/></svg></a><span class="trip-add-wrap"><a class="back back-itin" href="itinerary.html?type=upcoming" data-trip-add data-city="${encodeURIComponent(c.city)}" data-country="${encodeURIComponent(c.country)}">+ Add to trip</a><button type="button" class="note-btn hint-btn trip-hint" data-hint="Saves ${c.city} to your Wishlist, to a trip you have already started, or to a new trip you name. Your trips are kept on your Itinerary page. You need to be signed in." onclick="this.classList.toggle('open')" aria-label="What Add to trip does">${INFO_ICON}</button></span></div>
+    <!-- Hero band (option B, Jeff 2026-12-15): visitors + rating on the left, the three actions on the right -->
+    <div class="hero-back-bar">
+      <div class="hero-band">
+        <div class="hero-stat"><b>${c.est?'~':''}${num}M</b><span>Annual int'l ${c.est?'<span style="white-space:nowrap">visitors \u00b7 est.</span>':'visitors'}</span></div>
+        ${voteRateHTML({type:"visitors", id:c.city, city:c.city, extraClass:"vote-boxed", size:14, rateClass:"hero-rate"})}
+        <div class="hero-acts">
+          <span class="trip-add-wrap"><a class="hero-act hero-act-pri" href="itinerary.html?type=upcoming" data-trip-add data-city="${encodeURIComponent(c.city)}" data-country="${encodeURIComponent(c.country)}">+ Add to trip</a></span>
+          <span class="hero-fav-wrap"><button type="button" class="hero-fav hero-act" id="hero-fav-btn" data-fav-city="${c.city.replace(/"/g,'&quot;')}" data-fav-country="${c.country.replace(/"/g,'&quot;')}" title="Save to Favorites" aria-label="Save ${c.city} to Favorites"><span class="hero-fav-icon">&#9825;</span><span class="hero-fav-label">Favorite</span></button><span class="hero-fav-count" id="hero-fav-count"></span></span>
+          <a class="hero-act" href="compare.html?a=${encodeURIComponent(c.city)}" title="Compare ${c.city.replace(/"/g,'&quot;')} with another city">&#8644; Compare</a>
+        </div>
+      </div>
+    </div>
 
     ${buildAdvisoryBanner(c, cityAdv)}
 
