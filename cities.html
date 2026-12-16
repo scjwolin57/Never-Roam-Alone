@@ -91,53 +91,57 @@
   .country-map-link #country-map-name{text-transform:uppercase}
   .country-map-link[hidden]{display:none}
 
-  /* City card */
-  .city-card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
-    display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
-  .city-card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(20,40,50,.18)}
-  .city-card .photo{height:200px;background-size:cover;background-position:center;position:relative}
-  .photo-credit{position:absolute;right:9px;bottom:5px;z-index:2;font-size:.6rem;line-height:1.2;
+  /* City card: option A, explore button rust (Jeff, 2026-12-16). Thin border, shadow on hover only;
+     country and city on the foot of the photo; heart on the photo; visitors line, tagline, then
+     "Explore guide" (rust) with Compare and + Trip (outlined) in one row. a.city-card beats
+     master.css's shared .city-card border. */
+  a.city-card{background:#fbf7ec;border:1px solid rgba(43,36,23,.14);border-radius:0;box-shadow:0 1px 2px rgba(43,36,23,.06);
+    display:flex;flex-direction:column;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+  a.city-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(43,36,23,.14);border-color:rgba(43,36,23,.25)}
+  .city-card .photo{height:230px;background-size:cover;background-position:center;position:relative}
+  .city-card .photo::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(10,20,15,.72) 100%)}
+  .photo-credit{position:absolute;left:10px;top:8px;z-index:2;font-size:.6rem;line-height:1.2;
     color:rgba(255,255,255,.82);text-shadow:0 1px 3px rgba(0,0,0,.7)}
   .photo-credit a{color:inherit;text-decoration:underline}
   .photo-credit a:hover{color:#fff}
-  .city-card .visitors-chip{position:absolute;top:12px;right:12px;
-    background:rgba(0,0,0,.48);backdrop-filter:blur(4px);color:#fff;
-    font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-    padding:4px 11px 5px;border-radius:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-  .city-card .visitors-chip .vc-row{display:flex;align-items:baseline;gap:5px}
-  .city-card .visitors-chip b{font-size:.92rem}
-  /* every visitor figure on the site is an estimate — say so on the card, very small */
-  .city-card .visitors-chip .est-lbl{font-size:.5rem;letter-spacing:.14em;line-height:1;opacity:.8}
-  .city-card .body{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
-  .city-card .country-row{display:flex;align-items:flex-start;gap:8px}
-  .city-card .country-city{flex:1 1 50%;min-width:0}
-  .city-card .country-label{font-size:.72rem;font-weight:700;text-transform:uppercase;
-    letter-spacing:.12em;color:var(--teal);margin-bottom:6px}
-  .city-card h3{font-size:1.35rem;margin:0 0 8px;line-height:1.2;overflow-wrap:anywhere}
-  .city-card h3.long-name{font-size:clamp(1rem,5vw,1.35rem)}   /* one very long word (Thiruvananthapuram) shrinks on phones instead of breaking */
-  .city-card .fav-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
-  .city-card .fav-label{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-  .city-card .fav-heart{border:2px solid rgba(168,72,42,.35);background:none;color:var(--coral);
-    width:32px;height:32px;border-radius:0;font-size:1rem;line-height:1;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0}
-  .city-card .fav-heart:hover{background:rgba(168,72,42,.1)}
-  .city-card .fav-heart.active{background:var(--coral);border-color:var(--coral);color:#fff}
+  .city-card .photo-name{position:absolute;left:16px;right:16px;bottom:12px;z-index:2;color:#fff}
+  .city-card .country-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#ffd9c9;margin-bottom:4px}
+  .city-card h3{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:1.5rem;margin:0;line-height:1.15;color:#fff;
+    text-shadow:0 1px 8px rgba(0,0,0,.4);overflow-wrap:anywhere}
+  .city-card h3.long-name{font-size:clamp(1rem,5vw,1.5rem)}   /* one very long word (Thiruvananthapuram) shrinks on phones instead of breaking */
+  .city-card .fav-heart{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border:0;border-radius:0;
+    background:rgba(251,247,236,.92);color:var(--coral);font-size:1.05rem;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.15s}
+  .city-card .fav-heart:hover{background:#fff}
+  .city-card .fav-heart.active{background:var(--coral);color:#fff}
   .city-card .fav-heart[disabled]{opacity:.6;cursor:default}
-  .city-card .tagline{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:.92rem;
-    color:var(--muted);margin:0;flex:1}
-  .city-card .card-actions{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}
-  .city-card .card-actions-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
-  .city-card .explore-btn{display:inline-flex;align-items:center;gap:7px;margin-top:0;
-    align-self:center;background:var(--green);color:#fff;font-weight:700;font-size:.85rem;
-    padding:10px 20px;border-radius:0;transition:background .2s}
-  .city-card .explore-btn:hover{background:var(--coral)}
-  .city-card .explore-btn svg{flex-shrink:0}
-  .city-card .cmp-toggle{margin-top:0;background:#fff;color:var(--green);border:1.5px solid rgba(63,81,56,.35);
-    font-weight:700;font-size:.82rem;padding:9px 16px;border-radius:0;cursor:pointer;transition:.2s;font-family:inherit;
-    display:inline-flex;align-items:center;gap:6px}
+  .city-card .body{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .city-card .card-vis{font-size:.74rem;color:#6b604c;letter-spacing:.02em}
+  .city-card .card-vis b{color:var(--ink);font-size:.86rem}
+  .city-card .card-vis span{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;opacity:.7;margin-left:2px}
+  .city-card .tagline{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.45;color:#5a5140;margin:0}
+  .city-card .card-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;
+    padding-top:12px;border-top:1px solid rgba(43,36,23,.12)}
+  .city-card .card-actions-row{display:flex;gap:5px}
+  .city-card .explore-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;flex-shrink:0;white-space:nowrap;
+    background:var(--coral);color:#fff;font-weight:700;font-size:.82rem;border-radius:0;transition:background .2s}
+  .city-card:hover .explore-btn{background:var(--green)}
+  .city-card .explore-btn svg{flex-shrink:0;transition:transform .2s}
+  .city-card:hover .explore-btn svg{transform:translateX(3px)}
+  .city-card .cmp-toggle{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 8px;flex-shrink:0;white-space:nowrap;
+    background:transparent;color:var(--ink);border:1px solid rgba(43,36,23,.25);border-radius:0;
+    font-family:inherit;font-weight:700;font-size:.76rem;cursor:pointer;transition:.2s}
   .city-card .cmp-toggle svg{flex-shrink:0}
-  .city-card .cmp-toggle:hover{border-color:var(--coral);color:var(--coral)}
+  .city-card .cmp-toggle:hover{background:var(--ink);border-color:var(--ink);color:#fff}
   .city-card .cmp-toggle.active{background:var(--coral);border-color:var(--coral);color:#fff}
+  .city-card .cmp-toggle.active svg{display:none}   /* "✓ Comparing" is wider than "Compare"; dropping the icon keeps the row inside the card */
+  /* a narrow card (phones, and 3-across grids under ~1200px): Explore guide on its own full-width row,
+     Compare and + Trip side by side under it. Measured on the card body, not the screen. */
+  .city-card .body{container-type:inline-size}
+  @container (max-width:299px){.city-card .card-actions{flex-wrap:wrap}
+    .city-card .explore-btn{width:100%;justify-content:center;height:38px}
+    .city-card .card-actions-row{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .city-card .cmp-toggle{justify-content:center}}
 
   /* No results */
   .no-results{display:none;text-align:center;padding:60px 22px;color:var(--muted);font-size:1.1rem;grid-column:1/-1}
@@ -309,38 +313,25 @@ function buildCards(list) {
     card.innerHTML = `
       <div class="photo" data-bg="${ph ? ph.img.replace(/\.webp$/, "-sm.webp") : `https://picsum.photos/seed/${sg}-hero/600/400`}">
         ${ph && ph.page ? `<span class="photo-credit">Photo: <a href="${ph.page}" target="_blank" rel="noopener">${/pexels\.com/.test(ph.page) ? "Pexels" : /unsplash\.com/.test(ph.page) ? "Unsplash" : "Wikimedia Commons"}</a></span>` : ""}
-        <div class="visitors-chip"><span class="est-lbl">Est.</span><span class="vc-row"><b>${num}M</b> visitors/yr</span></div>
+        <button type="button" class="fav-heart" data-fav-city="${c.city.replace(/"/g,'&quot;')}" data-fav-country="${c.country.replace(/"/g,'&quot;')}" title="Save to Favorites" aria-label="Save ${c.city} to Favorites">♡</button>
+        <div class="photo-name">
+          <div class="country-label">${c.country}</div>
+          <h3${/[^\s-]{14,}/.test(c.city) ? ' class="long-name"' : ''}>${c.city}</h3>
+        </div>
       </div>
       <div class="body">
-        <div class="country-row">
-          <div class="country-city">
-            <div class="country-label">${c.country}</div>
-            <h3${/[^\s-]{14,}/.test(c.city) ? ' class="long-name"' : ''}>${c.city}</h3>
-          </div>
-          <div class="fav-wrap">
-            <button type="button" class="fav-heart" data-fav-city="${c.city.replace(/"/g,'&quot;')}" data-fav-country="${c.country.replace(/"/g,'&quot;')}" title="Save to Favorites" aria-label="Save ${c.city} to Favorites">♡</button>
-            <span class="fav-label">Favorite</span>
-          </div>
-        </div>
+        <div class="card-vis"><b>${num}M</b> visitors a year <span>est.</span></div>
         <p class="tagline">${c.tagline}</p>
         <div class="card-actions">
-          <div class="card-actions-row">
-            <span class="explore-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-              </svg>
-              Explore
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
-              </svg>
-            </span>
-          </div>
+          <span class="explore-btn">Explore guide
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
           <div class="card-actions-row">
             <button type="button" class="cmp-toggle" data-cmp-city="${c.city.replace(/"/g,'&quot;')}" data-cmp-country="${c.country.replace(/"/g,'&quot;')}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
-              <span class="cmp-toggle-text">Compare Cities</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
+              <span class="cmp-toggle-text">Compare</span>
             </button>
-            <button type="button" class="cmp-toggle" data-trip-add data-city="${encodeURIComponent(c.city)}" data-country="${encodeURIComponent(c.country)}" title="Add ${c.city} to a trip or your wishlist">+ Add to a trip</button>
+            <button type="button" class="cmp-toggle" data-trip-add data-city="${encodeURIComponent(c.city)}" data-country="${encodeURIComponent(c.country)}" title="Add ${c.city} to a trip or your wishlist">+ Trip</button>
           </div>
         </div>
       </div>`;
@@ -387,7 +378,7 @@ function paintCmpToggles(){
     const active = cmpSelected.some(c => c.city === btn.dataset.cmpCity);
     btn.classList.toggle("active", active);
     const label = btn.querySelector(".cmp-toggle-text");
-    if(label) label.textContent = active ? "✓ Comparing" : "Compare Cities";
+    if(label) label.textContent = active ? "✓ Comparing" : "Compare";
   });
 }
 
