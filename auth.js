@@ -320,9 +320,11 @@ window.NRA_AUTH = (function(){
     if (!enabled){ el.innerHTML = ""; return; } // guest mode: nothing to sign into, keep the nav clean
     if (session){
       const name = (profile && profile.display_name) || session.user.email;
+      /* the label beside the initials: the member's first name, else "Profile" (nav option C, Jeff 2026-12-16) */
+      const firstName = (profile && profile.display_name && String(profile.display_name).trim().split(/\s+/)[0]) || "Profile";
       const uid = encodeURIComponent(session.user.id);
       el.innerHTML = `<div class="nra-nav-wrap">
-        <button class="nra-nav-avatar" id="nra-nav-avatar-btn" aria-haspopup="true" aria-expanded="false" title="${esc(name)} — account menu">${esc(initials(name))}</button>
+        <button class="nra-nav-me" id="nra-nav-avatar-btn" aria-haspopup="true" aria-expanded="false" title="${esc(name)} — account menu"><span class="nra-nav-avatar">${esc(initials(name))}</span><span class="nra-nav-me-name">${esc(firstName)}</span><svg class="nra-nav-me-chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
         <div class="nra-nav-menu" id="nra-nav-menu" hidden>
           <a href="#" id="nra-nav-current-city" hidden></a>
           <a href="roamer.html?id=${uid}">View profile</a>

@@ -503,20 +503,6 @@
   window.NRA_i18n = { apply: function () { reapply(getLang()); }, lang: getLang };
 
   /* ---- Build + insert the language dropdown ---- */
-  function injectStyles() {
-    var css = ".nra-lang{margin-left:22px;display:flex;align-items:center}" +
-      ".nra-lang select{appearance:none;-webkit-appearance:none;font-family:inherit;font-weight:600;font-size:.9rem;" +
-      "color:#5b6b75;background:rgba(92, 105, 51,.06);border:1.5px solid rgba(92, 105, 51,.2);border-radius:0;" +
-      "padding:7px 30px 7px 14px;cursor:pointer;background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M1 3l4 4 4-4' stroke='%23556B2F' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>\");" +
-      "background-repeat:no-repeat;background-position:right 12px center}" +
-      ".nra-lang select:focus{outline:none;border-color:#5c6933}" +
-      "@media(max-width:820px){.nra-lang{margin-left:12px}}" +
-      "@media(max-width:420px){.nra-lang{margin-left:6px}.nra-lang select{padding:7px 24px 7px 10px;font-size:.82rem}}" +
-      "@media(max-width:360px){.nra-lang select{padding:6px 20px 6px 8px;font-size:.78rem;background-position:right 7px center}}";
-    var s = document.createElement("style");
-    s.textContent = css;
-    document.head.appendChild(s);
-  }
   function injectDropdown() {
     var host = document.querySelector("header.nav .nav-inner");
     if (!host) return;
@@ -531,7 +517,20 @@
       sel.appendChild(o);
     });
     sel.value = getLang();
-    sel.addEventListener("change", function () { setLang(sel.value); apply(sel.value); });
+    /* What shows in the bar: a globe, the language code and an arrow (option C, Jeff 2026-12-16).
+       The real select sits invisibly on top, so tapping still opens the phone's own list.
+       Styles live in master.css (".nra-lang"). */
+    var face = document.createElement("span");
+    face.className = "nra-lang-face";
+    face.setAttribute("aria-hidden", "true");
+    face.innerHTML = '<svg class="nra-lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' +
+      '<span class="nra-lang-code"></span>' +
+      '<svg class="nra-lang-chev" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+    function showCode() { face.querySelector(".nra-lang-code").textContent = String(sel.value).toUpperCase(); }
+    showCode();
+    sel.addEventListener("change", function () { setLang(sel.value); showCode(); apply(sel.value); });
+    wrap.appendChild(face);
     wrap.appendChild(sel);
     host.appendChild(wrap);
   }
@@ -555,7 +554,6 @@
   }
 
   function init() {
-    injectStyles();
     injectDropdown();
     apply(getLang());
     observeDynamic();
