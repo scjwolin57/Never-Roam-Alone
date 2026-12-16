@@ -1283,6 +1283,41 @@ function buildAdvisoryBanner(c, cityAdv){
   const defaultTarget = curCode === "USD" ? "EUR" : "USD";
   const cardPct = CITY_CARD[c.city];
   const cardLvl = cardPct != null ? cardLevel(cardPct) : null;
+  /* Cash and cards notice under the cost votes, from cash-notes.js (country-keyed, Jeff 2026-12-16).
+     The card shows only a bold header and "Show more information"; the popup holds the note, any
+     money tips, the sources and the checked date. A reader signed in with a saved passport sees the
+     note written for that nationality where the sources give one; everyone else gets the blanket note. */
+  const cashNote = (window.NRA_CASH_NOTES || {})[c.country];
+  const fmtChk = d => { const m = /^(\d{4})-(\d{2})/.exec(d || ""); return m ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2]-1] + " " + m[1] : ""; };
+  const CASH_HEAD = { blocked: "Cards don't work here", cash: "Bring cash", cards: "Foreign cards may not work" };
+  const cashHead = !cashNote ? "" : (CASH_HEAD[cashNote.k] || (cashNote.tips && cashNote.tips.length ? "Money tips" : ""));
+  const cashWarnHTML = !cashHead ? "" : `
+            <div class="cc-cash${cashNote.k ? "" : " cc-cash-tip"}" role="note">
+              <div class="cc-cash-h">${cashHead}</div>
+              <button type="button" class="water-more-btn cc-cash-more" onclick="openModal('Cash and cards')">${INFO_ICON} Show more information</button>
+            </div>`;
+  function buildCashModal() {
+    if (!cashNote) return `<p class="modal-placeholder">No cash or card notes on file for ${c.city}.</p>`;
+    const dt = d => d === "undated" ? "undated" : (fmtChk(d) ? d.slice(8, 10).replace(/^0/, "") + " " + fmtChk(d) : d);
+    const mine = myPassports().filter(p => cashNote.by && cashNote.by[p]);
+    const lead = cashNote.k ? `<b>${CASH_HEAD[cashNote.k]}.</b> ` : "";
+    const body = mine.length
+      ? mine.map(p => `<p class="rt-intro">${lead}<b>With a${({"United States":" US","United Kingdom":" UK","Canada":" Canadian","Australia":"n Australian"})[p] || " " + p} passport:</b> ${cashNote.by[p]}</p>`).join("") + (cashNote.n ? `<p class="rt-intro">${cashNote.n}</p>` : "")
+      : (cashNote.n ? `<p class="rt-intro">${lead}${cashNote.n}</p>` : "");
+    const tips = (cashNote.tips || []).length ? `<div class="cc-cash-tips"><div class="cc-cash-h">Also good to know</div><ul>${cashNote.tips.map(x => `<li>${x.n}</li>`).join("")}</ul></div>` : "";
+    /* Cards outside Visa and Mastercard (Jeff 2026-12-16, popup only): where Discover's own acceptance
+       map shows Discover and Diners Club cards are taken, shops and ATMs. Capital One debit cards use
+       that network abroad (Capital One's help page). No line where cards do not work at all. */
+    const dc = cashNote.disc;
+    const DC_LV = { many: "many", growing: "a growing number", limited: "a few", none: "none yet" };
+    const discHTML = !dc ? "" : `<div class="cc-cash-tips"><div class="cc-cash-h">Discover, Diners Club and Capital One debit cards</div>
+      <p class="cc-cash-disc">These run on their own network, not Visa or Mastercard, and work only where that network is taken.</p>
+      <ul><li>Shops and hotels that take them: ${DC_LV[dc.lv] || dc.lv}</li><li>ATMs that take them: ${dc.atm.length ? "only " + dc.atm.join(", ") : "none yet"}</li></ul>
+      <p class="cc-cash-src">Source: <a href="https://travel.discoverglobalnetwork.com/global-acceptance/" target="_blank" rel="noopener">Discover Global Network</a> (data as of ${dt(dc.d)}) · <a href="https://www.capitalone.com/help-center/checking-savings/traveling-with-debit-card/" target="_blank" rel="noopener">Capital One</a></p></div>`;
+    return `${body}${tips}
+      <p class="cc-cash-src">Sources: ${cashNote.src.map(s => `<a href="${s.u}" target="_blank" rel="noopener">${s.t}</a> (updated ${dt(s.d)})`).join(" · ")}</p>${discHTML}
+      <p class="rt-foot">Checked ${fmtChk(cashNote.chk)}. Rules can change quickly; check your government's travel advice before you go.</p>`;
+  }
   /* "Paying by card" tile in the card's Money basics section (layout B, Jeff 2026-12-15) */
   const cardAcceptHTML = cardPct == null ? "" : `
           <div class="cc-ft">
@@ -1400,6 +1435,7 @@ function buildAdvisoryBanner(c, cityAdv){
             </div>
             <div class="cc-inc"><span class="cc-inc-k">Include</span>${chip("csnap-alcohol-toggle", csnapIncludeAlcohol, "Alcohol", alcoholProhibited, alcoholProhibited ? "Alcohol is prohibited in this city, so it isn't included in the estimate" : "")}${chip("csnap-activities-toggle", csnapIncludeActivities, "Activities &amp; tours")}${chip("csnap-solo-toggle", csnapSolo, "Traveling solo")}</div>
             ${voteRateHTML({type:"cost_estimator", id:c.city, city:c.city, extraClass:"cc-vote", rateClass:"cc-rate"})}
+            ${cashWarnHTML}
           </div>`;
   }
 
@@ -3844,6 +3880,8 @@ function buildAdvisoryBanner(c, cityAdv){
       modalBody.innerHTML = buildAtmModal();
     } else if (title === "Alcohol rules") {
       modalBody.innerHTML = buildAlcoholModal();
+    } else if (title === "Cash and cards") {
+      modalBody.innerHTML = buildCashModal();
     } else if (title === "Tap water safety") {
       modalBody.innerHTML = buildWaterModal();
     } else if (title === "Travel eSIMs") {

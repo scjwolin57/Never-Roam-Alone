@@ -778,6 +778,18 @@
   .cc-chip-off input{cursor:not-allowed}
   .cc-rate{margin-top:14px;padding-top:12px;border-top:1px solid rgba(43,36,23,.1);text-align:center}
   .cc-vote{justify-content:center;gap:10px}
+  /* "Bring cash" warning under the cost votes (cash-notes.js, Jeff 2026-12-16) */
+  .cc-cash{margin-top:12px;padding:9px 12px;border:1px solid #b5492c;border-left:4px solid #b5492c;border-radius:2px;background:rgba(181,73,44,.06);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;text-align:left}
+  .cc-cash-h{font-family:'Work Sans',sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#b5492c}
+  .cc-cash-src{font-size:.8rem;color:var(--muted)}
+  .cc-cash-tip{border-color:var(--teal);background:rgba(92,105,51,.06)}
+  .cc-cash-tip .cc-cash-h{color:var(--teal)}
+  .cc-cash-tips{margin:4px 0 12px}
+  .cc-cash-src+.cc-cash-tips{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#e4dccb)}
+  .cc-cash-tips ul{margin:6px 0 0;padding-left:18px;font-size:.92rem;line-height:1.5}
+  .cc-cash-tips li{margin-bottom:4px}
+  .cc-cash-src a{color:inherit}
+  .cc-cash-disc{margin:6px 0 0;font-size:.92rem;line-height:1.5}
   .cc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   .cc-ft{background:rgba(43,36,23,.04);border:1px solid rgba(43,36,23,.12);padding:10px 12px;min-width:0}
   .cc-ft .k{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:4px}
@@ -1478,7 +1490,7 @@
    guide is drawn, and the draw waits for this list, so they behave as before. */
 window.NRA_DATA_READY = ["hood-photos.js", "city-phrases.js", "city-holidays.js",
   "app-store-links.js", "esim-providers.js", "rental-notes.js",
-  "driving-permits.js", "advisories.js"].map(function (src) {
+  "driving-permits.js", "advisories.js", "cash-notes.js"].map(function (src) {
   return new Promise(function (resolve) {
     var s = document.createElement("script");
     s.src = src; s.async = true;
