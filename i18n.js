@@ -415,10 +415,15 @@
 
   /* ---- Interface translation via DOM text-node walk ---- */
   var originals = new WeakMap();
+  /* Long-form translations already fetched, key: lang + "::" + English text (trimmed).
+     The interface pass reads it too, so a re-run never puts English back over them. */
+  var mlCache = {};
   function translateNode(orig, lang) {
     var key = orig.trim();
     var entry = DICT[key];
     if (entry && entry[lang]) return orig.replace(key, entry[lang]);
+    var ml = mlCache[lang + "::" + key];
+    if (ml != null) return orig.replace(key, ml);
     return orig;
   }
   function applyInterface(lang) {
@@ -452,29 +457,46 @@
         if (phOriginals.has(el)) el.setAttribute("placeholder", phOriginals.get(el));
         continue;
       }
-      var entry = DICT[ph];            // only English (dictionary keys) get translated
-      if (entry) {
-        phOriginals.set(el, ph);
-        if (entry[lang]) el.setAttribute("placeholder", entry[lang]);
-      }
+      // Remember the English text (a dictionary key) the first time it is seen, or when the page
+      // sets a new English one, so switching between two other languages never sticks.
+      if (DICT[ph]) phOriginals.set(el, ph);
+      var en = phOriginals.get(el);
+      if (!en) continue;
+      var want = DICT[en][lang] || en;
+      if (ph !== want) el.setAttribute("placeholder", want);
     }
   }
 
-  /* ---- Long-form translation via the translation proxy ---- */
-  var mlCache = {}; // key: lang + "::" + original text -> translated
+  /* ---- Long-form translation via the translation proxy ----
+     Works on the text pieces inside each block, never on the block itself, so buttons, links and
+     bold text inside it survive, and the English original is the one the interface pass keeps
+     (the old block-level copy was taken after the dictionary had already translated the text,
+     which left "How long should you stay?" stuck in Spanish; 2026-12-16). */
+  var ML_SEL = ".i18n-ml p, .i18n-ml h2, .i18n-ml h3, .i18n-ml li, .i18n-ml blockquote, .i18n-ml .lead, .i18n-ml .tagline";
+  function longformNodes() {
+    var out = [], seen = new Set();
+    var blocks = document.querySelectorAll(ML_SEL);
+    for (var b = 0; b < blocks.length; b++) {
+      var w = document.createTreeWalker(blocks[b], NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        var n = w.currentNode, p = n.parentNode;
+        if (seen.has(n) || !/[A-Za-z]/.test(n.nodeValue)) continue;
+        if (p.nodeName === "SCRIPT" || p.nodeName === "STYLE" || (p.closest && p.closest("[data-no-i18n]"))) continue;
+        seen.add(n); out.push(n);
+      }
+    }
+    return out;
+  }
   function applyLongform(lang) {
-    var blocks = [].slice.call(document.querySelectorAll(".i18n-ml p, .i18n-ml h2, .i18n-ml h3, .i18n-ml li, .i18n-ml blockquote, .i18n-ml .lead, .i18n-ml .tagline"));
-    if (!blocks.length) return;
-    // store originals once
-    blocks.forEach(function (el) { if (!originals.has(el)) originals.set(el, el.textContent); });
-    if (lang === "en") { blocks.forEach(function (el) { el.textContent = originals.get(el); }); return; }
-
-    var need = [], needEls = [];
-    blocks.forEach(function (el) {
-      var orig = originals.get(el);
-      var ck = lang + "::" + orig;
-      if (mlCache[ck] != null) { el.textContent = mlCache[ck]; }
-      else { need.push(orig); needEls.push(el); }
+    if (lang === "en") return; // the interface pass has already put every text piece back to English
+    var need = [], wanted = {}, waiting = [];
+    longformNodes().forEach(function (n) {
+      if (!originals.has(n)) originals.set(n, n.nodeValue);
+      var key = originals.get(n).trim();
+      if (DICT[key]) return;                       // the dictionary handles this one
+      if (mlCache[lang + "::" + key] != null) { n.nodeValue = translateNode(originals.get(n), lang); return; }
+      waiting.push(n);
+      if (!wanted[key]) { wanted[key] = 1; need.push(key); }
     });
     if (!need.length) return;
 
@@ -485,9 +507,9 @@
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         var t = d.translations || [];
-        needEls.forEach(function (el, i) {
-          if (t[i]) { el.textContent = t[i]; mlCache[lang + "::" + originals.get(el)] = t[i]; }
-        });
+        need.forEach(function (key, i) { if (t[i]) mlCache[lang + "::" + key] = t[i]; });
+        if (getLang() !== lang) return;            // the reader switched again while this was on its way
+        waiting.forEach(function (n) { if (n.isConnected) n.nodeValue = translateNode(originals.get(n), lang); });
       })
       .catch(function () { /* leave original text if the proxy is unreachable */ });
   }
@@ -511,6 +533,7 @@
     wrap.setAttribute("data-no-i18n", "");
     var sel = document.createElement("select");
     sel.setAttribute("aria-label", "Language");
+    sel.setAttribute("autocomplete", "off"); // stop Back from restoring an old choice over the page's language
     Object.keys(LANGS).forEach(function (code) {
       var o = document.createElement("option");
       o.value = code; o.textContent = LANGS[code];
@@ -530,6 +553,17 @@
     function showCode() { face.querySelector(".nra-lang-code").textContent = String(sel.value).toUpperCase(); }
     showCode();
     sel.addEventListener("change", function () { setLang(sel.value); showCode(); apply(sel.value); });
+    /* Keep the picker and the page on the saved language: after Back / Forward (the page can come
+       back from the browser's cache) and when another tab changes it. Without this the picker could
+       show one language while the page showed another, and picking that language did nothing. */
+    function sync() {
+      var l = getLang();
+      if (sel.value !== l) sel.value = l;
+      showCode();
+      if (document.documentElement.getAttribute("lang") !== l) apply(l);
+    }
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("storage", function (e) { if (e.key === STORE) sync(); });
     wrap.appendChild(face);
     wrap.appendChild(sel);
     host.appendChild(wrap);
