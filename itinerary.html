@@ -599,6 +599,140 @@
   .ig-view-switch button,.ig-suggest,.ns-chip,.ns-add,.ns-guide,.ns-more,.itin-new-row button,
   .ig-del,.ig-share,.ig-public,.ig-info-btn,.share-modal,.share-modal .sm-yes,.share-modal .sm-no,.wish-actions button,
   .wish-move,.ig-stop .drag,.chip,.suggest,.ig-name,.add-btn{border-radius:0!important}
+
+  /* ================= PAGE LAYOUT (Jeff, 2026-12-15: A sections + B trip cards + C timeline) ================= */
+  .wrap{max-width:980px;margin:0 auto 60px;padding:0 22px}
+  /* start a new trip */
+  .new-trip{background:#5c6933;color:#f6efdd;border:1px solid #2c3a27;padding:20px 22px;margin:6px 0 18px}
+  .new-trip h2{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:600;font-size:1.35rem;margin:0 0 10px;color:#f6efdd}
+  .new-trip-row{display:flex;gap:10px}
+  .new-trip-row input#new-itin-name{flex:1;min-width:0;padding:12px 14px!important;font-size:1rem;font-family:inherit;background:#f6efdd!important;border:1px solid #2c3a27!important}
+  .new-trip-row button{border:none;background:#b5492c;color:#fff;font-weight:700;font-family:'Work Sans',sans-serif;padding:0 22px;cursor:pointer;white-space:nowrap;font-size:.95rem}
+  .new-trip-row button:hover:not(:disabled){background:#8a3a20}
+  .new-trip-row button:disabled{opacity:.6;cursor:default}
+  .new-trip-note{margin:9px 0 0;font-size:.82rem;opacity:.85}
+  /* section bar: same boxes as the city guide's section bar, sticky under the header */
+  .trip-toggle{position:sticky;top:var(--hdr-h,64px);z-index:40;display:flex;justify-content:flex-start;gap:6px;margin:0 0 6px;padding:8px 0;
+    background:rgba(236,226,204,.96);overflow-x:auto;scrollbar-width:none}
+  .trip-toggle::-webkit-scrollbar{display:none}
+  .trip-toggle button{flex:none;border:1px solid var(--line)!important;background:var(--card);color:var(--ink);font-family:'Work Sans',sans-serif;
+    font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;white-space:nowrap;cursor:pointer;transition:none}
+  .trip-toggle button .cnt{color:#b5492c;margin-right:4px}
+  .trip-toggle button .cnt:empty{display:none}
+  .trip-toggle button:hover:not(.active){border-color:var(--teal)!important}
+  .trip-toggle button.active{background:var(--teal);border-color:var(--teal)!important;color:#fff}
+  .trip-toggle button.active .cnt{color:#fff}
+  @media(max-width:520px){.trip-toggle{display:flex;gap:6px}}
+  /* the section itself: no outer box any more, each trip is its own card */
+  .wrap .card{background:none;box-shadow:none;border:none;padding:0}
+  .sec-div{display:flex;align-items:center;gap:12px;margin:22px 0 10px;font-family:'Work Sans',sans-serif;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#82755b}
+  .sec-div b{color:#b5492c}
+  .sec-div:after{content:"";flex:1;border-top:1px dotted rgba(43,36,23,.35)}
+  .sec-h{font-family:'Fraunces',Georgia,serif;font-size:1.8rem;margin:0 0 4px;color:var(--ink)}
+  .sec-h i{color:#b5492c}
+  .sec-sub{margin:0 0 4px;color:#82755b;font-size:.92rem}
+  .save-note{margin:0 0 16px}
+  .list,.table-view,.wish-wrap{background:var(--card);border:1px solid var(--line);padding:8px 18px}
+  .list:empty,.wish-wrap:not(:has(.wish-list *)){border:none;background:none;padding:0}
+  /* trip cards: two across, an open one spans the row */
+  .itin-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin-top:12px}
+  .itin-groups > p.empty{grid-column:1/-1}
+  .itin-groups.is-past{grid-template-columns:1fr;gap:10px}
+  .itin-groups.is-past:not(:empty){border-top:none;padding-top:0}
+  .itin-group{margin:0!important;max-width:none!important;padding:0!important;background:var(--card)!important;border:1px solid var(--line)!important;
+    display:flex;flex-direction:column;cursor:default;overflow:visible!important}
+  .itin-group.open{grid-column:1/-1;border:2px solid #5c6933!important}
+  .tc-ph{height:130px;background:#5c6933 center/cover no-repeat;position:relative}
+  .itin-group.open .tc-ph{height:190px}
+  .tc-ph.no-photo{height:46px}
+  .itin-group.open .tc-ph.no-photo{height:46px}
+  .tc-ph .ig-badge{position:absolute;top:10px;left:10px;font-size:.66rem;letter-spacing:.12em;padding:5px 9px;border-radius:0}
+  .tc-ph .ig-badge.is-upcoming{background:#b5492c;color:#fff}
+  .tc-ph .ig-badge.is-current{background:#5c6933;color:#fff;outline:1px solid #f6efdd}
+  .tc-body{padding:14px 18px 4px;flex:1}
+  .tc-body .ig-head{margin:0}
+  .itin-group .tc-body input.ig-name.ig-name{font-size:1.45rem;font-weight:600;padding:2px 4px;margin-left:-5px;width:100%;background:transparent!important;border:1px solid transparent!important}
+  .itin-group .tc-body input.ig-name.ig-name:hover{border-color:var(--line)!important}
+  .itin-group .tc-body input.ig-name.ig-name:focus{border-color:var(--teal)!important;background:#fff!important}
+  .tc-meta{color:#82755b;font-size:.88rem;margin-top:2px}
+  .tc-meta b{color:var(--ink)}
+  .tc-route{margin-top:6px;font-size:.92rem;font-weight:600;color:#5c6933}
+  .tc-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 6px;border:1px solid var(--line-soft);max-width:440px}
+  .tc-stats div{padding:7px 8px;text-align:center;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#82755b;font-weight:600}
+  .tc-stats div+div{border-left:1px solid var(--line-soft)}
+  .tc-stats b{display:block;font-family:'Fraunces',Georgia,serif;font-size:1.3rem;color:var(--ink);letter-spacing:0;text-transform:none;line-height:1.3}
+  .tc-btns{display:flex;gap:8px;padding:8px 18px 16px}
+  .tc-btns button{flex:1;padding:10px;font-family:'Work Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;border:1px solid #5c6933!important;border-radius:0}
+  .tc-btns .tc-open{background:#5c6933;color:#fff}
+  .tc-btns .tc-open:hover{background:#2c3a27}
+  .tc-btns .tc-open:after{content:" ▾"}
+  .itin-group.open .tc-btns .tc-open:after{content:" ▴"}
+  .tc-btns .ig-share{background:#fff;color:#5c6933}
+  .tc-btns .ig-share:hover{background:rgba(92,105,51,.1)}
+  .itin-group.open .tc-btns{max-width:460px}
+  .tc-full{display:none;border-top:1px solid var(--line-soft);padding:6px 18px 0;cursor:default}
+  .itin-group.open .tc-full{display:block}
+  .itin-group.trip-selected{background:var(--card)!important}
+  /* past trips: one line each until opened */
+  .itin-group.is-compact{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .itin-group.is-compact .tc-body{padding:12px 18px}
+  .itin-group.is-compact .tc-body input.ig-name.ig-name{font-size:1.15rem}
+  .itin-group.is-compact .tc-route{display:none}
+  .itin-group.is-compact .tc-btns{padding:12px 18px}
+  .itin-group.is-compact .tc-btns button{flex:none;padding:8px 14px}
+  .itin-group.is-compact .tc-full{grid-column:1/-1}
+  /* the timeline */
+  .trip-tl{padding:16px 0 6px}
+  .tl-row{display:grid;grid-template-columns:92px 22px minmax(0,1fr);gap:0 14px;min-height:76px}
+  .tl-date{text-align:right;padding-top:1px;font-size:.8rem;color:#82755b;line-height:1.35}
+  .tl-date b{display:block;color:var(--ink);font-size:.95rem}
+  .tl-date b.tl-nodate{color:#b5492c;font-size:.82rem}
+  .tl-line{position:relative}
+  .tl-line:before{content:"";position:absolute;left:10px;top:0;bottom:0;border-left:2px solid #5c6933}
+  .tl-row:first-child .tl-line:before{top:8px}
+  .tl-row:last-child .tl-line:before{bottom:auto;height:8px}
+  .tl-line i{position:absolute;left:4px;top:4px;width:14px;height:14px;background:var(--card);border:3px solid #5c6933}
+  .tl-end .tl-line i{background:#b5492c;border-color:#b5492c}
+  .tl-end{min-height:40px}
+  .tl-city{padding-bottom:14px;min-width:0}
+  .tl-name{font-weight:700;font-size:1.05rem}
+  .tl-name a{color:var(--ink);text-decoration:none}
+  .tl-name a:hover{color:#5c6933;text-decoration:underline}
+  .tl-city small{display:block;color:#82755b;font-size:.82rem;margin:1px 0 6px}
+  .tl-city .ig-saved{margin:0}
+  /* actions under the open trip: one row of plain text buttons, Delete on the right */
+  .tc-full .search-row{margin-top:10px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .tc-full .ig-foot{justify-content:flex-start;gap:6px 18px;margin:12px -18px 0;padding:11px 18px;background:#ece2cc;border-top:1px solid var(--line-soft)}
+  .tc-full .ig-foot > button,.tc-full .ig-public-wrap > .ig-public{border:none!important;background:none!important;padding:2px 0;color:var(--ink);
+    font-family:'Work Sans',sans-serif;font-weight:600;font-size:.86rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .tc-full .ig-foot > button:hover,.tc-full .ig-public-wrap > .ig-public:hover{color:#5c6933}
+  .tc-full .ig-public.on{color:#5c6933!important}
+  .tc-full .ig-suggest.open{color:#5c6933}
+  .tc-full .ig-foot .ig-del{color:#b5492c;margin-left:auto}
+  .tc-full .ig-foot .ig-del.armed{background:#b5492c!important;color:#fff;text-decoration:none;padding:2px 8px}
+  .tc-full .ig-view-switch{margin:0;padding:0;gap:0;background:none;border:1px solid var(--line)}
+  .tc-full .ig-view-switch button{padding:4px 10px;font-size:.8rem}
+  .tc-full .ig-tips{font-size:.84rem}
+  .tc-full .ns-panel{margin:0 -18px;padding:0 18px}
+  .tc-full .ig-stops{padding-top:6px}
+  @media(max-width:760px){
+    .itin-groups{grid-template-columns:1fr}
+    .itin-group.open .tc-ph{height:140px}
+    .tl-row{grid-template-columns:64px 22px minmax(0,1fr);gap:0 10px}
+    .tc-body,.tc-full{padding-left:14px;padding-right:14px}
+    .tc-btns{padding-left:14px;padding-right:14px}
+    .tc-full .ig-foot{margin:12px -14px 0;padding:11px 14px}
+    .sec-h{font-size:1.5rem}
+  }
+  @media(max-width:520px){
+    .new-trip{padding:16px}
+    .new-trip-row{flex-direction:column}
+    .new-trip-row button{padding:12px}
+    .tc-full .ig-foot .ig-del{margin-left:0}
+    .itin-group.is-compact{grid-template-columns:1fr}
+    .itin-group.is-compact .tc-btns{padding-top:0}
+    .itin-group.is-compact .tc-btns button{flex:1}
+  }
 </style>
   <link rel="stylesheet" href="fonts/site-fonts.css">
 <!-- Privacy-friendly analytics by Plausible -->
@@ -625,23 +759,33 @@
 <div class="page-hero">
   <p class="kicker">Trip planner</p>
   <h1 id="hero-title">My Travels</h1>
-  <p id="hero-sub">Build your route — add the cities and places you're planning to roam.</p>
-  <div class="trip-toggle" role="tablist">
-    <button type="button" id="tab-upcoming" data-type="upcoming">Current & Upcoming</button>
-    <button type="button" id="tab-past" data-type="past">Past trips</button>
-    <button type="button" id="tab-wishlist" data-type="wishlist">Wishlist</button>
-    <button type="button" id="tab-favorite" data-type="favorite">♥ Favorites</button>
-  </div>
+  <p id="hero-sub">Group cities into trips, set your dates, and save the places you want to see.</p>
 </div>
 
 <div class="wrap">
-  <div class="card">
-    <p class="save-note" id="save-note"></p>
-
-    <div class="itin-new-row" id="itin-new-row" style="display:none">
-      <input type="text" id="new-itin-name" placeholder="Name a new trip… e.g. Summer Europe" maxlength="80" autocomplete="off">
-      <button type="button" id="new-itin-btn">Create new trip</button>
+  <!-- start a new trip: first thing under the heading (Jeff, 2026-12-15) -->
+  <div class="new-trip" id="itin-new-row">
+    <h2>Start a new trip</h2>
+    <div class="new-trip-row">
+      <input type="text" id="new-itin-name" placeholder="Name your trip, e.g. Summer Europe" maxlength="80" autocomplete="off">
+      <button type="button" id="new-itin-btn">Create trip</button>
     </div>
+    <p class="new-trip-note">Or tap “Add to trip” on any city guide and pick “New trip.”</p>
+  </div>
+
+  <!-- section bar: one box per section, sticky under the site header -->
+  <div class="trip-toggle" role="tablist" aria-label="Sections">
+    <button type="button" id="tab-upcoming" data-type="upcoming"><b class="cnt" data-cnt="upcoming"></b>Current &amp; upcoming</button>
+    <button type="button" id="tab-wishlist" data-type="wishlist"><b class="cnt" data-cnt="wishlist"></b>Wishlist</button>
+    <button type="button" id="tab-favorite" data-type="favorite"><b class="cnt" data-cnt="favorite"></b>Favorites</button>
+    <button type="button" id="tab-past" data-type="past"><b class="cnt" data-cnt="past"></b>Past trips</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-div" id="sec-div"></div>
+    <h2 class="sec-h" id="sec-h"></h2>
+    <p class="sec-sub" id="sec-sub"></p>
+    <p class="save-note" id="save-note"></p>
 
     <div class="search-row">
       <input type="text" id="place-input" placeholder="Search a city or place… e.g. Lisbon" autocomplete="off" />
@@ -778,7 +922,8 @@
   let type = ALL_TABS.includes(typeParam) ? typeParam : "upcoming";
   let view = "edit";   // "edit" (interactive list) or "table" (read-only) — past only
   const tripCardView = {};   // per-trip view state on the Upcoming tab: itinerary id -> "edit" | "table" | "calendar"
-  const tripLastView = {};   // itinerary id -> "table" | "calendar" — which one "Done editing" returns to
+  const tripLastView = {};
+  const tripOpen = {};       // itinerary id -> true when "View trip" has opened its full itinerary (timeline)   // itinerary id -> "table" | "calendar" — which one "Done editing" returns to
   let shareOK = true;        // false if itineraries.is_public doesn't exist yet (roamers-setup.sql not run)
   let tipsOK = true;         // false if itineraries.receive_tips doesn't exist yet (trip-tips-setup.sql not run)
   let selectedTripId = null; // Upcoming tab: which trip card is selected (the search box sits below it)
@@ -926,17 +1071,58 @@
     favorite: "Places you've hearted from the Destination Finder — dream list, no dates required.",
     wishlist: "Cities you're dreaming about — no dates needed. Move them into a trip when it gets real."
   };
+  /* section divider + heading for the section on show (dividers like the city guide's chapters) */
+  const SECTIONS = {
+    upcoming: ["01", "Current & upcoming", "Your <i>upcoming</i> trips"],
+    wishlist: ["02", "Wishlist", "Cities you <i>dream</i> about"],
+    favorite: ["03", "Favorites", "Your <i>favorite</i> places"],
+    past:     ["04", "Past trips", "Where you've <i>been</i>"]
+  };
   function paintHeader(){
-    $("hero-title").textContent = TITLES[type];
-    $("hero-sub").textContent = SUBS[type];
-    document.querySelectorAll(".trip-toggle button").forEach(b => b.classList.toggle("active", b.dataset.type === type));
+    const sec = SECTIONS[type];
+    $("sec-div").innerHTML = `<span><b>${sec[0]}</b> · ${sec[1]}</span>`;
+    $("sec-h").innerHTML = sec[2];
+    $("sec-sub").textContent = SUBS[type];
+    document.querySelectorAll(".trip-toggle button").forEach(b => {
+      const on = b.dataset.type === type;
+      b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+    });
     document.title = TITLES[type] + " — Never Roam Alone";
+  }
+  /* how many items each section holds, shown on the section bar */
+  async function paintCounts(){
+    const put = (k, n) => { const el = document.querySelector('[data-cnt="' + k + '"]'); if (el) el.textContent = (n == null) ? "" : String(n); };
+    if (!signedIn()){
+      const d = lsAll();
+      put("upcoming", null); put("wishlist", null);
+      put("favorite", d.favorite.length || null); put("past", d.past.length || null);
+      return;
+    }
+    try{
+      const sb = NRA_AUTH.client();
+      const [r1, r2, r3, r4] = await Promise.all([
+        sb.from("itineraries").select("id"),
+        sb.from("itinerary_places").select("itinerary_id,arrive,depart").order("sort_order", { ascending:true }).order("created_at", { ascending:true }),
+        sb.from("itinerary_items").select("trip_type"),
+        sb.from("wishlist_items").select("id")
+      ]);
+      const by = {};
+      (r2.data || []).forEach(p => { (by[p.itinerary_id] = by[p.itinerary_id] || []).push(p); });
+      const its = r1.data || [], flat = r3.data || [];
+      const ended = its.filter(it => tripEnded(by[it.id] || [])).length;
+      put("upcoming", r1.error ? null : its.length - ended);
+      put("past", r1.error ? null : ended + flat.filter(x => x.trip_type === "past").length);
+      put("favorite", r3.error ? null : flat.filter(x => x.trip_type === "favorite").length);
+      put("wishlist", r4.error ? null : (r4.data || []).length);
+    }catch(e){ /* counts are a nicety; the bar works without them */ }
   }
   document.querySelectorAll(".trip-toggle button").forEach(b => b.addEventListener("click", () => {
     if (b.dataset.type === type) return;
     type = b.dataset.type;
     history.replaceState(null, "", "itinerary.html?type=" + type);
     paintHeader(); status(""); render();
+    const bar = document.querySelector(".trip-toggle"), card = document.querySelector(".wrap .card");
+    if (bar && card && bar.getBoundingClientRect().top < 80) window.scrollTo({ top: card.getBoundingClientRect().top + scrollY - bar.offsetHeight - 90, behavior: "smooth" });
   }));
 
   function paintSaveNote(){
@@ -977,6 +1163,7 @@
   async function render(){
     paintSaveNote();
     applyTabChrome();
+    paintCounts();
     if (type === "upcoming"){ await migrateFlatUpcoming(); await renderItineraries(); return; }
     if (type === "wishlist"){ await renderWishlist(); return; }
     if (type === "past"){ await renderItineraries(); }   // ended named trips show above the flat past list below
@@ -1040,6 +1227,7 @@
     listEl.querySelectorAll(".stop").forEach(row => {
       const id = row.dataset.id;
       const aEl = row.querySelector("[data-arrive]"), dEl = row.querySelector("[data-depart]");
+      if (!aEl || !dEl) return;   // favorites have no dates (flatpickr(null) threw and left the list hidden)
       const fpA = window.flatpickr ? flatpickr(aEl, { dateFormat: "Y-m-d", altInput: true, altFormat: "M j, Y" }) : null;
       const fpD = window.flatpickr ? flatpickr(dEl, { dateFormat: "Y-m-d", altInput: true, altFormat: "M j, Y", minDate: aEl.value || null }) : null;
       const onDate = async () => {
@@ -1123,6 +1311,15 @@
       return false;
     });
     return current ? "Current Trip" : "Upcoming Trip";
+  }
+  /* ---- badge on a trip card's photo: "Current trip", "Upcoming · N days", or "Upcoming" with no dates ---- */
+  function tripBadge(cities){
+    if (tripStatus(cities) === "Current Trip") return "Current trip";
+    const first = (cities || []).map(p => p.arrive || p.depart).filter(Boolean).sort()[0];
+    if (!first) return "Upcoming";
+    const todayISO = new Date().toISOString().slice(0,10);
+    const n = Math.round((Date.parse(first + "T00:00:00Z") - Date.parse(todayISO + "T00:00:00Z")) / 864e5);
+    return n > 0 ? `Upcoming · ${n} day${n === 1 ? "" : "s"}` : "Upcoming";
   }
   /* ---- has this trip fully ended? last stop (by order) is used, not the latest date ----
      Depart date wins when set, else that stop's arrive date. No date on the last
@@ -1445,7 +1642,6 @@
     const hidePast = (type === "past" && signedIn());
     if (sr) sr.style.display = (isTrips || hidePast || ((isWish) && !signedIn())) ? "none" : "";
     $("itin-groups").classList.toggle("is-past", type === "past");
-    $("itin-new-row").style.display = (isTrips && signedIn()) ? "" : "none";
     $("itin-groups").style.display = (isTrips || type === "past") ? "" : "none";
     $("wish-wrap").style.display = isWish ? "" : "none";
     if (isTrips || isWish){
@@ -1502,16 +1698,14 @@
   const savedFor = (tripId, place) => (savedItems[tripId] || []).filter(x => String(x.city||"").toLowerCase() === String(place||"").toLowerCase());
 
   async function renderItineraries(){
-    const groups = $("itin-groups"), newRow = $("itin-new-row");
+    const groups = $("itin-groups");
     parkSearchRow();                 // move the search row out before we rebuild the cards (so it isn't wiped)
     if (!signedIn()){
-      newRow.style.display = "none";
       if (type === "past"){ groups.innerHTML = ""; return; }   // the flat past list below has its own sign-in note
       groups.innerHTML = `<p class="empty" style="display:block">Sign in to build named trips — then add cities from any city guide or the Destination Finder. <button type="button" id="itin-signin" class="btn ghost" style="display:inline;padding:6px">Sign in</button></p>`;
       const b = $("itin-signin"); if (b && window.NRA_AUTH && NRA_AUTH.openModal) b.addEventListener("click", () => NRA_AUTH.openModal());
       return;
     }
-    newRow.style.display = (type === "upcoming") ? "" : "none";
     groups.innerHTML = `<p class="empty" style="display:block">Loading your trips…</p>`;
     let itins = [], places = [], items = [];
     try{
@@ -1573,7 +1767,7 @@
       card.dataset.id = String(it.id);
       let rows;
       if (!cities.length){
-        rows = `<p class="ig-empty">No cities yet — open any city guide and tap “Add to trip,” or search above.</p>`;
+        rows = `<p class="ig-empty">No cities yet. Search below, or tap “Add to trip” on any city guide.</p>`;
       } else {
         rows = cities.map((p, i) => {
           const g = guideOf(p.place);
@@ -1598,36 +1792,61 @@
         }).join("");
       }
       const cardView = tripCardView[it.id] || "table";
-      const tableHtml = buildTripTable(cities, place => savedBtn(it.id, place));
+      const isPast = type === "past";
+      const open = !!tripOpen[it.id] || cardView === "edit" || (!isPast && visibleItins.length === 1 && tripOpen[it.id] !== false);
+      const tableHtml = buildTripTimeline(cities, place => savedBtn(it.id, place));
       const calendarHtml = buildTripCalendar(cities);
-      const badge = (type === "past") ? "Past Trip" : tripStatus(cities);
-      const badgeClass = badge === "Current Trip" ? "is-current" : (badge === "Past Trip" ? "is-past" : "is-upcoming");
-      const viewSwitchHtml = cardView === "edit" ? "" : `<div class="ig-view-wrap"><div class="ig-view-switch" role="radiogroup" aria-label="Switch view">
-            <button type="button" role="radio" aria-checked="${cardView === "table"}" class="${cardView === "table" ? "active" : ""}" data-set-view="table" data-trip="${esc(String(it.id))}">📋 Table</button>
-            <button type="button" role="radio" aria-checked="${cardView === "calendar"}" class="${cardView === "calendar" ? "active" : ""}" data-set-view="calendar" data-trip="${esc(String(it.id))}">📅 Calendar</button>
-          </div><span class="ig-view-label">Switch view</span></div>`;
+      const badge = isPast ? "Past trip" : tripBadge(cities);
+      const badgeClass = isPast ? "is-past" : (badge === "Current trip" ? "is-current" : "is-upcoming");
+      const nSaved = (savedItems[it.id] || []).length;
+      const nN = cities.reduce((a, p) => { const n = +nights(p.arrive, p.depart); return a + (isNaN(n) ? 0 : n); }, 0);
+      const dts = cities.flatMap(p => [p.arrive, p.depart]).filter(Boolean).sort();
+      const span = dts.length ? dateRange(dts[0], dts[dts.length - 1]) : "No dates yet";
+      const route = cities.map(p => { const g = guideOf(p.place); return esc(g ? g.city : p.place); }).join(" → ");
+      const metaBits = [`<b>${esc(span)}</b>`];
+      if (isPast){ if (nN) metaBits.push(`${nN} night${nN === 1 ? "" : "s"}`); metaBits.push(`${cities.length} ${cities.length === 1 ? "city" : "cities"}`); }
+      if (it.is_public && !isPast) metaBits.push("Public");
+      /* hero photo: the first city on the route that has a guide photo */
+      let photo = "";
+      if (!isPast){
+        for (const p of cities){ const g = guideOf(p.place), ph = g && window.NRA_CITY_PHOTO && NRA_CITY_PHOTO[g.city]; if (ph && ph.img){ photo = ph.img; break; } }
+      }
+      const tid = esc(String(it.id));
+      const viewSwitchHtml = cardView === "edit" ? "" : `<span class="ig-view-switch" role="radiogroup" aria-label="Switch view">
+            <button type="button" role="radio" aria-checked="${cardView === "table"}" class="${cardView === "table" ? "active" : ""}" data-set-view="table" data-trip="${tid}">Timeline</button><button type="button" role="radio" aria-checked="${cardView === "calendar"}" class="${cardView === "calendar" ? "active" : ""}" data-set-view="calendar" data-trip="${tid}">Calendar</button>
+          </span>`;
+      card.classList.toggle("open", open);
+      card.classList.toggle("is-compact", isPast);
       card.innerHTML = `
-        <div class="ig-head">
-          <input class="ig-name" type="text" value="${esc(it.name)}" maxlength="80" aria-label="Trip name">
-          <span class="ig-badge ${badgeClass}">${badge}</span>
+        ${isPast ? "" : `<div class="tc-ph${photo ? "" : " no-photo"}"${photo ? ` style="background-image:url('${esc(photo)}')"` : ""}><span class="ig-badge ${badgeClass}">${esc(badge)}</span></div>`}
+        <div class="tc-body">
+          <div class="ig-head">
+            <input class="ig-name" type="text" value="${esc(it.name)}" maxlength="80" aria-label="Trip name" title="Tap to rename">
+          </div>
+          <div class="tc-meta">${metaBits.join(" · ")}</div>
+          ${route ? `<div class="tc-route">${route}</div>` : ""}
+          ${isPast ? "" : `<div class="tc-stats"><div><b>${cities.length}</b>${cities.length === 1 ? "city" : "cities"}</div><div><b>${nN || "—"}</b>nights</div><div><b>${nSaved}</b>places saved</div></div>`}
         </div>
-        <div class="ig-actions">
-          <button class="ig-share" type="button" data-share="${esc(String(it.id))}" title="Send this trip's itinerary to someone">📤 Share trip</button>
-          ${(shareOK && type !== "past") ? `<span class="ig-public-wrap">
-            <button class="ig-public${it.is_public ? " on" : ""}" type="button" data-public="${esc(String(it.id))}"
-              title="${it.is_public ? "Shown in “Roamers in town” on the city pages on this route — tap to make private" : "Show this trip in “Roamers in town” on the city pages on your route"}">${it.is_public ? "✅ Public" : "🌍 Make public"}</button>
-            <button class="ig-info-btn" type="button" data-public-info aria-label="What does making a trip public do?" title="What does this do?">i</button>
-          </span>` : ""}
-          ${viewSwitchHtml}
-          <button class="ig-edit-btn" type="button" data-view-toggle="${esc(String(it.id))}">${cardView === "edit" ? "✅ Done editing" : "✏️ Edit trip"}</button>
-          <button class="ig-del" type="button" data-del="${esc(String(it.id))}">🗑️ Delete trip</button>
+        <div class="tc-btns">
+          <button class="tc-open" type="button" data-open-trip="${tid}" aria-expanded="${open}">${open ? "Close trip" : "View trip"}</button>
+          <button class="ig-share" type="button" data-share="${tid}" title="Send this trip's itinerary to someone">Share</button>
         </div>
-        <div class="ig-stops" style="display:${cardView === "edit" ? "" : "none"}">${rows}</div>
-        <div class="ig-table" style="display:${cardView === "table" ? "" : "none"}">${tableHtml}</div>
-        <div class="ig-calendar" style="display:${cardView === "calendar" ? "" : "none"}">${calendarHtml}</div>
-        <div class="ig-foot">${type === "past" ? "" : `<button class="ig-suggest" type="button" data-suggest="${esc(String(it.id))}">✨ Suggest next stop</button>`}${tipsOK ? `<label class="ig-tips"><input type="checkbox" data-tips="${esc(String(it.id))}"${it.receive_tips ? " checked" : ""}> ✉️ Email me tips for this trip</label><span class="ig-tips-msg" data-tipsmsg="${esc(String(it.id))}"></span>` : ""}</div>
-        ${type === "past" ? "" : `<div class="ns-panel" data-ns="${esc(String(it.id))}" style="display:none"></div>`}
-        <p class="ig-warn">⚠️ These stops aren't in date order — drag to match the dates, or leave it if that's on purpose.</p>`;
+        <div class="tc-full">
+          <div class="ig-stops" style="display:${cardView === "edit" ? "" : "none"}">${rows}</div>
+          <div class="ig-table" style="display:${cardView === "table" ? "" : "none"}">${tableHtml}</div>
+          <div class="ig-calendar" style="display:${cardView === "calendar" ? "" : "none"}">${calendarHtml}</div>
+          <p class="ig-warn">These stops aren't in date order. Drag them to match the dates, or leave it if that's on purpose.</p>
+          <div class="ig-foot">
+            ${viewSwitchHtml}
+            <button class="ig-edit-btn" type="button" data-view-toggle="${tid}">${cardView === "edit" ? "Done editing" : "Edit trip"}</button>
+            ${(shareOK && !isPast) ? `<span class="ig-public-wrap"><button class="ig-public${it.is_public ? " on" : ""}" type="button" data-public="${tid}"
+              title="${it.is_public ? "Shown in “Roamers in town” on the city pages on this route. Tap to make private" : "Show this trip in “Roamers in town” on the city pages on your route"}">${it.is_public ? "Public ✓" : "Make public"}</button><button class="ig-info-btn" type="button" data-public-info aria-label="What does making a trip public do?" title="What does this do?">i</button></span>` : ""}
+            ${isPast ? "" : `<button class="ig-suggest" type="button" data-suggest="${tid}">Suggest next stop</button>`}
+            ${tipsOK ? `<label class="ig-tips"><input type="checkbox" data-tips="${tid}"${it.receive_tips ? " checked" : ""}> Email me tips for this trip</label><span class="ig-tips-msg" data-tipsmsg="${tid}"></span>` : ""}
+            <button class="ig-del" type="button" data-del="${tid}">Delete trip</button>
+          </div>
+          ${isPast ? "" : `<div class="ns-panel" data-ns="${tid}" style="display:none"></div>`}
+        </div>`;
       card._cities = cities;
       groups.appendChild(card);
     });
@@ -1642,7 +1861,8 @@
   function applyTripSelection(){
     if (type === "past"){ applyPastAdd(); return; }
     const groups = $("itin-groups"), sr = searchRowEl;
-    const cards = Array.from(groups.querySelectorAll(".itin-group"));
+    const cards = Array.from(groups.querySelectorAll(".itin-group.open"));   // the search box lives only in an open trip
+    Array.from(groups.querySelectorAll(".itin-group:not(.open)")).forEach(c => c.classList.remove("trip-selected"));
     if (type !== "upcoming" || !cards.length || !signedIn()){
       if (sr){ parkSearchRow(); sr.style.display = "none"; }
       return;
@@ -1659,7 +1879,7 @@
       sr.style.display = "";
       // drop the search box inside the selected trip, above its "Suggest next stop" footer
       const foot = selCard.querySelector(".ig-foot");
-      if (foot) selCard.insertBefore(sr, foot);
+      if (foot) foot.parentNode.insertBefore(sr, foot);
       else selCard.appendChild(sr);
     } else if (sr){
       parkSearchRow(); sr.style.display = "none";
@@ -1709,8 +1929,8 @@
     if (searchRowEl.parentNode !== box) box.insertBefore(searchRowEl, box.querySelector(".past-add-dates"));
     setAddBtnMode(true);
     const foot = card.querySelector(".ig-foot");
-    if (box.parentNode !== card || box.nextElementSibling !== foot){
-      if (foot) card.insertBefore(box, foot); else card.appendChild(box);
+    if (!foot || box.nextElementSibling !== foot){
+      if (foot) foot.parentNode.insertBefore(box, foot); else card.appendChild(box);
     }
   }
   const stopRange = p => { const s0 = p.arrive || p.depart || "", e0 = p.depart || p.arrive || ""; return s0 ? { s: s0, e: e0 } : null; };
@@ -1834,29 +2054,34 @@
   $("move-overlay").addEventListener("click", (e) => { if (e.target === $("move-overlay")) closeMoveModal(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("move-overlay").classList.contains("open")) closeMoveModal(); });
 
-  /* ---- read-only table for one trip card (reuses the Past-tab table styling) ---- */
-  function buildTripTable(cities, savedBtnFor){
+  /* ---- read-only timeline for one trip card (replaced the table, Jeff 2026-12-15):
+     one row per city (arrive date and nights on the left, a line with a marker, the city,
+     where it is, until when, places saved, and its "View <city> itinerary" button),
+     then a last marker on the day the trip ends */
+  const shortDate = iso => { if (!iso) return ""; const p = iso.split("-"); return p.length === 3 ? MONTHS[(+p[1]) - 1] + " " + (+p[2]) : iso; };
+  function buildTripTimeline(cities, savedBtnFor){
     if (!cities.length){
-      return `<p class="table-empty">Nothing to show yet — switch to “Edit” to add stops.</p>`;
+      return `<p class="table-empty">No cities yet. Add one below, or tap “Add to trip” on any city guide.</p>`;
     }
     let rows = "";
-    cities.forEach((p, i) => {
+    cities.forEach(p => {
       const g = guideOf(p.place);
       const country = esc(p.country || (g && g.country) || "");
       const nameHtml = g
         ? `<a class="place-link" href="city.html?city=${encodeURIComponent(g.city)}">${esc(g.city)}</a>`
         : esc(p.place);
-      rows += `<tr class="trow-main">
-        <td class="tnum">${i+1}</td>
-        <td class="tcity">${nameHtml}</td>
-        <td class="tcountry"><span class="tc-name">${country || "—"}</span></td>
-        <td class="tnights">${esc(nights(p.arrive, p.depart))}</td>
-      </tr>
-      <tr class="trow-dates"><td class="tdates" colspan="4"><div class="td-line"><span class="td-range">${esc(dateRange(p.arrive, p.depart))}</span>${savedBtnFor ? savedBtnFor(p.place) : ""}</div></td></tr>`;
+      const n = nights(p.arrive, p.depart);
+      const when = p.arrive ? `<b>${esc(shortDate(p.arrive))}</b>${n !== "—" ? `${esc(n)} night${n === "1" ? "" : "s"}` : ""}` : `<b class="tl-nodate">No date</b>`;
+      const sub = [country, p.depart ? "until " + esc(shortDate(p.depart)) : ""].filter(Boolean).join(" · ");
+      rows += `<div class="tl-row">
+        <div class="tl-date">${when}</div>
+        <div class="tl-line"><i></i></div>
+        <div class="tl-city"><span class="tl-name">${nameHtml}</span>${sub ? `<small>${sub}</small>` : ""}${savedBtnFor ? savedBtnFor(p.place) : ""}</div>
+      </div>`;
     });
-    return `<table class="trip-table">
-      <thead><tr><th class="tnum">#</th><th class="tcity">City</th><th class="tcountry">Country</th><th class="tnights">Nights</th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+    const last = cities[cities.length - 1], endISO = last.depart || "";
+    if (endISO) rows += `<div class="tl-row tl-end"><div class="tl-date"><b>${esc(shortDate(endISO))}</b>${esc(endISO.slice(0,4))}</div><div class="tl-line"><i></i></div><div class="tl-city"><small>Trip ends</small></div></div>`;
+    return `<div class="trip-tl">${rows}</div>`;
   }
 
   /* ---- read-only calendar for one trip card: one month grid per month the trip touches ---- */
@@ -2181,12 +2406,29 @@
         const card = b.closest(".itin-group");
         const id = card.dataset.id;
         tripCardView[id] = (tripCardView[id] || "table") === "edit" ? (tripLastView[id] || "table") : "edit";
-        selectedTripId = id;
+        selectedTripId = id; tripOpen[id] = true;
         renderItineraries();
         if (type === "past" && tripCardView[id] === "edit") $("pastedit-overlay").classList.add("open");
       });
     });
-    /* per-trip Table/Calendar view switch */
+    /* "View trip" / "Close trip": open the trip's full itinerary (timeline) in place */
+    groups.querySelectorAll("[data-open-trip]").forEach(b => {
+      b.addEventListener("click", e => {
+        e.stopPropagation();
+        const card = b.closest(".itin-group"), id = card.dataset.id;
+        const now = !card.classList.contains("open");
+        if (!now && (tripCardView[id] || "table") === "edit"){ tripCardView[id] = tripLastView[id] || "table"; }
+        tripOpen[id] = now;
+        if (now) selectedTripId = id;
+        if (!now && card.querySelector(".ig-stops").style.display !== "none"){ renderItineraries(); return; }
+        card.classList.toggle("open", now);
+        b.textContent = now ? "Close trip" : "View trip";
+        b.setAttribute("aria-expanded", String(now));
+        applyTripSelection();
+        if (now){ const top = card.getBoundingClientRect().top; if (top < 70 || top > innerHeight * .6) window.scrollTo({ top: top + scrollY - 140, behavior: "smooth" }); }
+      });
+    });
+    /* per-trip Timeline/Calendar view switch */
     groups.querySelectorAll("[data-set-view]").forEach(b => {
       b.addEventListener("click", () => {
         const id = b.dataset.trip, v = b.dataset.setView;
@@ -2296,7 +2538,7 @@
     groups.querySelectorAll(".ig-del").forEach(btn => {
       let armed = false, t = null;
       btn.addEventListener("click", async () => {
-        if (!armed){ armed = true; btn.textContent = "🗑️ Really delete?"; btn.classList.add("armed"); t = setTimeout(() => { armed = false; btn.textContent = "🗑️ Delete trip"; btn.classList.remove("armed"); }, 4000); return; }
+        if (!armed){ armed = true; btn.textContent = "Really delete?"; btn.classList.add("armed"); t = setTimeout(() => { armed = false; btn.textContent = "Delete trip"; btn.classList.remove("armed"); }, 4000); return; }
         clearTimeout(t); btn.disabled = true;
         try{ const sb = NRA_AUTH.client(); const { error } = await sb.from("itineraries").delete().eq("id", btn.dataset.del); if (error) throw error; status("Trip deleted.", "ok"); renderItineraries(); }
         catch(e){ btn.disabled = false; status("Couldn't delete that — try again.", "err"); }
@@ -2848,9 +3090,14 @@
     const btn = $("new-itin-btn"); btn.disabled = true;
     try{
       const sb = NRA_AUTH.client();
-      const { error } = await sb.from("itineraries").insert({ user_id: NRA_AUTH.user().id, name: nm, sort_order: 0 });
+      const { data: made, error } = await sb.from("itineraries").insert({ user_id: NRA_AUTH.user().id, name: nm, sort_order: 0 }).select("id").single();
       if (error) throw error;
-      inp.value = ""; status(`Created “${nm}.”`, "ok"); await renderItineraries();
+      if (made && made.id != null){ tripOpen[String(made.id)] = true; selectedTripId = String(made.id); }   // the new trip opens, ready for its first city
+      inp.value = "";
+      if (type !== "upcoming"){
+        type = "upcoming"; history.replaceState(null, "", "itinerary.html?type=upcoming"); paintHeader(); await render();
+      } else { await renderItineraries(); paintCounts(); }
+      status(`Created “${nm}.” Add its first city below.`, "ok");
     }catch(e){ status("Couldn't create that trip — if you're the site owner, make sure named-itineraries-setup.sql has been run in Supabase.", "err"); }
     finally{ btn.disabled = false; }
   }
