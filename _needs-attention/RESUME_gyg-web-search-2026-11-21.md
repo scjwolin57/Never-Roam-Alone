@@ -21,3 +21,5 @@ had a place page (about 30%).
 2026-12-15 (passes 14-24, ~170 searches, 185 trips marked): 107 linked (15 of them reused a page another guide already links for the same place), 1,085 still hidden (2,042 of 3,127 linked), 937 unsearched; Russia and Cuba trips left hidden without search (GetYourGuide pages there date from 2019-2022).
 
 2026-12-15, second run (passes 25-34, 161 searches, 170 trips marked): 99 linked (4 reused a page from another guide), 2,141 of 3,129 linked, 988 still hidden, 773 unsearched. Hit rate fell from ~80% (well-known towns) to ~15% in the last two rounds; the remaining top-ranked trips are mostly small towns in Algeria, Iraq, Ghana, Ukraine, Pakistan, Venezuela, Cameroon and Bangladesh, which rarely have a place page. Phu Chi Fa's page is filed under Bokeo, Laos, so the Chiang Rai trip was left hidden.
+
+2026-12-16 (passes 35-40, 168 searches): 40 linked, 2,181 of 3,129 linked, 948 still hidden, 538 unsearched. Hit rate about 24%. Left hidden without search, like Russia and Cuba: Iran (GetYourGuide lists nothing there), Venezuela, Syria, Ukraine (pages from 2019-2022), Russia. Hand files gyg_hand_2026-12-16a-f.json.
