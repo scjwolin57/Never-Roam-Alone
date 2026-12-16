@@ -3809,7 +3809,6 @@ window.NRA_LANDMARK_PHOTOS = {
     {img:"images/landmarks/hong-kong-star-ferry.webp", page:"https://commons.wikimedia.org/wiki/File:Tsim_Sha_Tsui_Star_Ferry_Pier.jpg", credit:"Alan / CC BY-SA 3.0"},
     {img:"images/landmarks/hong-kong-hong-kong-disneyland.webp", page:"https://commons.wikimedia.org/wiki/File:Disneyland_Hong_Kong_-_Sleeping_Beauty_Castle_IMG_5416.JPG", credit:"Deror_avi / CC BY-SA 3.0"},
     {img:"images/landmarks/hong-kong-ngong-ping-360.webp", page:"https://commons.wikimedia.org/wiki/File:Ngong_Ping_360_and_Tian_Tan_Buddha.jpg", credit:"Cara Chow ( Charlotte1125 ) / CC BY-SA 2.5"},
-    {img:"images/landmarks/hong-kong-a-symphony-of-lights.webp", page:"https://commons.wikimedia.org/wiki/File:A_Symphony_of_Lights_IMG_5143.JPG", credit:"deror_avi / CC BY-SA 3.0"},
     {img:"images/landmarks/hong-kong-repulse-bay.webp", page:"https://commons.wikimedia.org/wiki/File:Repulse_Bay,_Hong_Kong,_from_west.jpg", credit:"Daniel Case / CC BY-SA 3.0"},
     {img:"images/landmarks/hong-kong-man-mo-temple.webp", page:"https://commons.wikimedia.org/wiki/File:Man_Mo_Temple_Hong_Kong_2016.jpg", credit:"Choinowski / CC BY-SA 4.0"},
     {img:"images/landmarks/hong-kong-choi-hung-estate.webp", page:"https://commons.wikimedia.org/wiki/File:Choi_Hung_Estate_2012.jpg", credit:"Anson888free / CC BY 3.0"},
