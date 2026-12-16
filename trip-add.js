@@ -243,6 +243,7 @@
   }
   /* the card's button reads "✓ In a trip" once something was saved from it */
   function markItemDone(){
+    if (curItem && savedKeys) savedKeys.add(itemKey(curItem.kind, curCity, curItem.name));
     const el = curItem && curItem.el;
     if (el){ el.classList.add("done"); el.title = `${curItem.name} is in a trip`; el.setAttribute("aria-label", el.title); }
   }
@@ -460,4 +461,44 @@
     e.preventDefault(); e.stopPropagation();
     openStd(decodeURIComponent(el.dataset.city || ""), decodeURIComponent(el.dataset.country || ""));
   });
+
+  /* ---------- the check stays after leaving and coming back (Jeff, 2026-12-15) ----------
+     A signed-in member's saved trip_items are read once (only on a page that has "+" buttons),
+     and every "+" whose kind, city and name match one of them shows the check. Buttons drawn
+     later (city guides render after their data loads) are caught by a MutationObserver. */
+  let savedKeys = null, savedLoading = false;
+  function itemKey(kind, city, name){ return [kind, city, name].map(x => String(x || "").trim().toLowerCase()).join("|"); }
+  function markSaved(root){
+    if (!savedKeys || !savedKeys.size || !root) return;
+    const list = root.matches && root.matches("[data-trip-item]") ? [root] : Array.from(root.querySelectorAll ? root.querySelectorAll("[data-trip-item]") : []);
+    list.forEach(b => {
+      if (b.classList.contains("done")) return;
+      const d = b.dataset;
+      if (savedKeys.has(itemKey(d.kind, d.city, d.name))){
+        b.classList.add("done"); b.title = `${d.name} is in a trip`; b.setAttribute("aria-label", b.title);
+      }
+    });
+  }
+  async function loadSaved(){
+    if (savedLoading || !signedIn() || !document.querySelector("[data-trip-item]")) return;
+    savedLoading = true;
+    try{
+      const { data, error } = await NRA_AUTH.client().from("trip_items").select("kind,city,name");
+      if (!error){ savedKeys = new Set((data || []).map(x => itemKey(x.kind, x.city, x.name))); markSaved(document); }
+    }catch(e){ /* the buttons still work; they just don't show the check */ }
+    savedLoading = false;
+  }
+  new MutationObserver(muts => {
+    for (const m of muts) for (const n of m.addedNodes){
+      if (n.nodeType !== 1) continue;
+      if (savedKeys) markSaved(n);
+      else if (n.matches("[data-trip-item]") || n.querySelector("[data-trip-item]")) loadSaved();
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  (async () => {
+    if (!window.NRA_AUTH) return;
+    try{ if (NRA_AUTH.ready) await NRA_AUTH.ready(); }catch(_){}
+    loadSaved();
+    if (NRA_AUTH.onChange) NRA_AUTH.onChange(() => { savedKeys = null; if (signedIn()) loadSaved(); else document.querySelectorAll("[data-trip-item].done").forEach(b => b.classList.remove("done")); });
+  })();
 })();
