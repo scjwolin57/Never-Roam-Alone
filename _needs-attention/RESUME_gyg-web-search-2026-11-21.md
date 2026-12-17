@@ -41,3 +41,5 @@ had a place page (about 30%).
 2026-12-17, ninth run (0 searches): 0 linked, 2,298 of 3,129 linked, 831 still hidden, 75 unsearched. Not searched: the next in rank are left-hidden countries (Cuba, Myanmar, Abkhazia), and the rest are tiny towns in Algeria, Sudan, Libya, Nigeria, Yemen, Afghanistan and the Pacific, where the last 90+ searches found 1 page. The scheduled task nra-gyg-place-links should be deleted; it needs Jeff to do it (the list is not empty, so it was not auto-disabled).
 
 2026-12-17, tenth run (0 searches): 0 linked, 2,298 of 3,129 linked, 831 still hidden, 75 unsearched. Not searched: 20 are in left-hidden countries (Cuba 11, Ukraine 3, North Korea 3, Abkhazia 2, Myanmar 1), the rest are tiny towns (Algeria, Sudan, Nigeria, Libya, Yemen, Afghanistan, Pacific) where the last 100+ searches found 1 page. Delete the scheduled task nra-gyg-place-links (Jeff).
+
+2026-12-17, eleventh run (0 searches): 0 linked, 2,298 of 3,129 linked, 831 still hidden, 75 unsearched. Not searched: same as the tenth run (left-hidden countries plus tiny towns, last 100+ searches found 1 page). Delete the scheduled task nra-gyg-place-links (Jeff).
