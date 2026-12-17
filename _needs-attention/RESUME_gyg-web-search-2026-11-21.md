@@ -47,3 +47,5 @@ had a place page (about 30%).
 2026-12-17, twelfth run (0 searches): 0 linked, 2,298 of 3,129 linked, 831 still hidden, 75 unsearched. Not searched: same as the eleventh run (left-hidden countries plus tiny towns, last 100+ searches found 1 page). Delete the scheduled task nra-gyg-place-links (Jeff).
 
 2026-12-17, thirteenth run (0 searches): 0 linked, 2,298 of 3,129 linked, 831 still hidden, 75 unsearched. Not searched: same as the twelfth run (left-hidden countries plus tiny towns, last 100+ searches found 1 page). Delete the scheduled task nra-gyg-place-links (Jeff).
+
+2026-12-17, fourteenth run (0 searches): 0 linked, 2,298 of 3,129 linked, 831 still hidden, 75 unsearched. Not searched: same as the thirteenth run (left-hidden countries plus tiny towns, last 100+ searches found 1 page). Delete the scheduled task nra-gyg-place-links (Jeff).
