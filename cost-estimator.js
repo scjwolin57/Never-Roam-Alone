@@ -12,7 +12,13 @@
    Inputs, per city (all live in citydata/<slug>.json and destinations.js):
      cost   = { hotel, meal, taxi }   mid-range hotel/night, sit-down meal,
                                       ~10 km taxi fare, USD
-     hotel  = { b, h }                budget and high-end hotel/night, USD
+     hotel  = { b, h, t }             budget and high-end hotel/night, USD, and
+                                      t: one typical price where no star tier
+                                      was measured (H8, CITY_SCHEMA.md)
+     A tier that was not measured is missing. The math then uses the
+     nearest measured figure (Comfort, else the typical price, else the
+     other tier), inside the math only (decisions.md 2026-12-15). A city
+     with no hotel figure at all gets no estimate (null).
      drinks = { coffee, beer, water } USD; beer may be "notallowed" or
                                       "restricted", which means no alcohol
                                       is added to the estimate
@@ -56,11 +62,12 @@ window.NRA_COST = (function () {
   function dailyTotals(c, opts) {
     const o = Object.assign({}, DEFAULTS, opts || {});
     const cost = c && c.cost;
-    if (!cost || num(cost.hotel) == null) return null;
+    const hr = (c && c.hotel) || {};
+    const hotelMid = !cost ? null : num(cost.hotel) != null ? cost.hotel : num(hr.t) != null ? hr.t
+                   : num(hr.b) != null && num(hr.h) != null ? (hr.b + hr.h) / 2 : num(hr.b) != null ? hr.b : num(hr.h);
+    if (hotelMid == null) return null;
     const travelers = Math.max(1, Math.round(num(o.travelers) || 1));
     const rooms = Math.ceil(travelers / (num(o.perRoom) || 2));
-    const hr = c.hotel || {};
-    const hotelMid = cost.hotel;
     const hotelB = num(hr.b) != null ? hr.b : hotelMid;
     const hotelH = num(hr.h) != null ? hr.h : hotelMid;
     const meal = num(cost.meal) || 0, taxi = num(cost.taxi) || 0;

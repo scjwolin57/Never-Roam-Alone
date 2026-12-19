@@ -1333,6 +1333,7 @@ function buildAdvisoryBanner(c, cityAdv){
   let csnapIncludeAlcohol = true;
   let csnapIncludeActivities = true;
   let csnapSolo = false;
+  let hotelSeason = "low";   // hotel card Low / High season switch (persists across currency changes)
   const rides = CITY_RIDES[c.city];
   const drinks = CITY_DRINKS[c.city];
   const net = CITY_NET[c.city];
@@ -1415,7 +1416,12 @@ function buildAdvisoryBanner(c, cityAdv){
   }
   function buildCostSnapshot(code) {
     const tiers = computeDailyTiers(csnapIncludeAlcohol, csnapIncludeActivities, csnapSolo);
-    if (tiers == null) return "";
+    if (tiers == null) return `
+          <div class="cc-sec">
+            <div class="cc-sh">What a day costs</div>
+            <p class="cc-none">No estimate: we have no hotel price for this city, so a day's cost can't be worked out.</p>
+            ${cashWarnHTML}
+          </div>`;
     const alcoholProhibited = !!(drinks && drinks.beer === "notallowed");
     const t = costTier(tiers.m);
     const dollars = '<span style="color:' + t.c + '">' + '$'.repeat(t.n) + '</span>'
@@ -1442,12 +1448,43 @@ function buildAdvisoryBanner(c, cityAdv){
   /* Build the three cost cards with prices in the given currency code */
   function buildCostCards(code) {
     if (cost == null) return "";
-    const tiersRow = `
-          <div class="hotel-row">
-            <div class="ht"><span class="ht-k">Budget</span><span class="ht-v">${fmtPrice(hotelRange ? hotelRange.b : cost.hotel, code)}</span></div>
-            <div class="ht"><span class="ht-k">Comfort</span><span class="ht-v">${fmtPrice(cost.hotel, code)}</span></div>
-            <div class="ht"><span class="ht-k">Luxury</span><span class="ht-v">${fmtPrice(hotelRange ? hotelRange.h : cost.hotel, code)}</span></div>
+    /* Hotel price figures (H8, CITY_SCHEMA.md `hotel`; decisions.md 2026-12-14 to 2026-12-18): a Low season /
+       High season switch, one line per measured tier with the 3-month range of that tier's own low or high
+       month; a guide with no star tier shows one "Typical price" line (pooled, with seasons; or a Booking.com
+       estimate, one night, no switch); a guide with no figure says why. Tiers that were not measured are not shown. */
+    const H = hotelRange || {};
+    const HS = H.sea || {};
+    const QTR = { 2: "Jan&ndash;Mar", 5: "Apr&ndash;Jun", 8: "Jul&ndash;Sep", 11: "Oct&ndash;Dec" };
+    const hsLine = (label, k, s) => {
+      const q = HS[k]; if (!q) return "";
+      const [m, v] = s === "low" ? [q[0], q[1]] : [q[2], q[3]];
+      return `<div class="hs-one hs-${s}"><span class="ht-k">${label}<span class="hs-m">${QTR[m] || ""}</span></span><b>${fmtPrice(v, code)}</b></div>`;
+    };
+    const hsTiers = [["Budget", "b"], ["Comfort", "m"], ["Luxury", "h"], ["Typical price", "t"]].filter(([, k]) => HS[k]);
+    let hotelBody, hotelHint;
+    if (hsTiers.length) {
+      const radio = (v, label) => `<label><input type="radio" name="hs-season" value="${v}"${hotelSeason === v ? " checked" : ""}>${label}</label>`;
+      hotelBody = `
+          <div class="hs-list" data-s="${hotelSeason}">
+            <div class="hs-pick" role="radiogroup" aria-label="Season">${radio("low", "Low season")}${radio("high", "High season")}</div>
+            <div class="hs-rows">${hsTiers.map(([l, k]) => hsLine(l, k, "low") + hsLine(l, k, "high")).join("")}</div>
           </div>`;
+      hotelHint = (H.t != null ? "Too few hotels are listed online here to split them by star level, so this is one typical price across hotels of every level. " : "")
+        + "Our estimate for one night in a standard double room for 2 adults, after taxes and fees, at hotels in this guide's neighborhoods. Each season's estimate comes from a Wednesday and a Saturday in the middle month of its range (February, May, August or November 2027) on Agoda, or Google Hotels where Agoda lists too few, so a short peak like Christmas or a festival may not show. Not a quote: prices change. Checked December 2026.";
+    } else if (H.t != null) {
+      hotelBody = `
+          <div class="hs-list"><div class="hs-rows"><div class="hs-one"><span class="ht-k">Typical price<span class="hs-m">May</span></span><b>${fmtPrice(H.t, code)}</b></div></div></div>`;
+      hotelHint = "Our estimate for one night in a standard double room for 2 adults, from the prices Booking.com showed for hotels within 5 miles of the centre on Wednesday 19 May 2027. Too few hotels here are listed on Agoda or Google Hotels to measure the seasons. Not a quote: prices change. Checked December 2026.";
+    } else if (!H.asof && cost.hotel != null) {
+      /* citydata from before H8 still in a browser cache (citydata is cached up to 1 hour): its three figures, no switch */
+      hotelBody = `
+          <div class="hs-list"><div class="hs-rows">${[["Budget", H.b], ["Comfort", cost.hotel], ["Luxury", H.h]].filter(([, v]) => v != null).map(([l, v]) => `<div class="hs-one"><span class="ht-k">${l}</span><b>${fmtPrice(v, code)}</b></div>`).join("")}</div></div>`;
+      hotelHint = "";
+    } else {
+      hotelBody = `
+          <div class="hs-list"><p class="hs-none">${H.none === "sanctions" ? "Hotel prices for this city aren't found online." : "Too few hotels are listed online to give a price."}</p></div>`;
+      hotelHint = "";
+    }
     /* Laundry: wash + one dry in the chosen currency, from the sheet's researched
        figures. Most prices are a country-level figure (marked); where none is
        published the availability judgement shows instead. Details in the modal. */
@@ -1499,8 +1536,8 @@ function buildAdvisoryBanner(c, cityAdv){
         </div>
         <div class="fact cost-card">
           <span class="cost-icon" aria-hidden="true">${COST_ICONS.hotel}</span>
-          <div class="k">Hotel Room &middot; Nightly Avg<button type="button" class="note-btn hint-btn" data-hint="Our own researched estimates: citywide averages in US dollars, not quotes from any booking site. Prices vary a lot by neighborhood and season." onclick="this.classList.toggle('open')" aria-label="About these prices">${INFO_ICON}</button></div>
-          ${tiersRow}
+          <div class="k">Hotel Room &middot; Estimated Nightly Price${hotelHint ? `<button type="button" class="note-btn hint-btn" data-hint="${hotelHint}" onclick="this.classList.toggle('open')" aria-label="About these prices">${INFO_ICON}</button>` : ""}</div>
+          ${hotelBody}
           <div class="hotel-extras">${laundryHTML}${gymHTML}</div>
           <button type="button" class="find-lg-btn">Find laundry &amp; gyms nearby &rarr;</button>
         </div>
@@ -3281,7 +3318,13 @@ function buildAdvisoryBanner(c, cityAdv){
   function renderCosts() {
     const costCode = showCostsInChosen ? compareCode : curCode;
     const el = document.getElementById("cost-cards");
-    if (el) el.innerHTML = buildCostCards(costCode);
+    if (el) {
+      el.innerHTML = buildCostCards(costCode);
+      /* Hotel card season switch: no rebuild, the list's data-s shows one season's lines */
+      el.querySelectorAll('input[name="hs-season"]').forEach(r => r.addEventListener("change", () => {
+        hotelSeason = r.value; const l = r.closest(".hs-list"); if (l) l.dataset.s = r.value;
+      }));
+    }
     const sel = document.getElementById("cost-snapshot");
     if (sel) {
       sel.innerHTML = buildCostSnapshot(costCode);

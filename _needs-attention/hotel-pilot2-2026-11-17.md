@@ -318,3 +318,110 @@ One Google Hotels search per pilot guide ("hostels in <city>, <country>"), kept 
 - Google found 251 hostels in the 25 guides; 116 of them are not on Agoda at all (Kokopelli Barranco 4.8 / 2,564, Black Llama Cusco 4.9 / 2,763, Viajero Cusco 4.7 / 2,596).
 - Google's reviews rescue some Agoda-listed hostels with thin Agoda reviews (Pariwana Cusco: Google 4.5 / 1,757, Agoda 22 reviews).
 - The main limit is where hostels are: most neighborhoods have no well-reviewed hostel at all, so a full tier is not possible from any source. One search per city returns about 20 properties; a search per neighborhood might find a few more (about 116 searches for the pilot).
+
+## Trip.com hotel link test (2026-12-14, Jeff's deep link, read only)
+
+- Jeff's Deep link tool link (`trip.com/t/...`) opens Shangri-La Hotel Chengdu (Trip.com hotel 425825) with `Allianceid=10986851`, Jeff's `SID` and `trip_sub3`. The Allianceid and SID are the same as the car links' `TRIPCOM_TAG` in city-main.js (SID compared by hash, not printed).
+- A link we build ourselves works the same: `https://www.trip.com/hotels/detail/?hotelId=<id>&curr=USD&<tag>&trip_sub1=hotelcard` opened the same hotel with a price, kept the tag, and Trip.com set its `Union` tracking cookie. No dates in the link, so it never goes stale.
+- Open step: each China pick needs its Trip.com hotel ID. The list page ignores a `keyword=` parameter, and there is no data feed. Likely route, untested: Google Hotels' detail view for a pick lists its sellers with links; Trip.com's link there carries the hotel ID (1 SerpApi search per China pick).
+
+### Trip.com hotel ID for a pick: tested on one (2026-12-14, 1 SerpApi search, 83 left)
+
+- Pick: Grand Hyatt Chengdu (Jinjiang / Chunxi Road, Luxury). One Google Hotels detail search with the pick's saved token lists 29 sellers, Trip.com among them at $149.
+- Google gives Trip.com two links: a free booking link (`/travel/lodging/clk`) and a paid ad (`/aclk`). Only the free one was used, and only its first redirect was read (no page load): it points to `us.trip.com/hotels/redirect`, whose next redirect names `hotelid=4395895` (with Google's own Trip.com tag, not ours).
+- `trip.com/hotels/detail/?hotelId=4395895` opens "Grand Hyatt Chengdu (Chunxi Road Taikoo Li)", No. 8 Chunxi Road South, Jinjiang District, with prices. Right hotel; our link is that address plus our tag.
+- Works. Cost: 1 search per China pick (about 50 guides x up to 4 tiers x up to 5 neighborhoods, fewer in practice). Caution: each read follows Google's free booking link once, which Google counts as a click toward Trip.com; ad links are never followed.
+- Method chosen (Jeff left it to me, 2026-12-14): read only Google's first redirect (the hotel number is already in it), never Trip.com's; free booking links only; a few seconds between requests; stop at the first "verify you're human" page. decisions.md 2026-12-14.
+
+## Search plan for the full run (2026-12-14, after the 15,000-search purchase)
+
+Jeff: "make sure we optimize this process as much as possible to not waste searches". Measured by replaying the pilot's cached searches (no searches spent).
+
+**Where the pilot wasted searches**
+
+| Step | Pilot searches | What came back |
+|---|---|---|
+| Price fallback (H8) | 108 for 23 short tiers | The November 2027 date returned no prices in 21 of 23 tiers (Google does not price that far ahead yet). 7 tiers had fewer than 5 qualifying hotels on the first date and none of them reached 5. Saint Petersburg ran twice (the plain name matched Florida first). |
+| Extra class searches for empty tiers (H9) | 119 run, 18 more not run (quota out) | 8 picks gained, about 1 per 15 searches. |
+| Hostel search (H10) | 25, one per guide | Saint Petersburg has no Agoda hostel in any neighborhood, so its search could not add a pick (the dorm bed is checked on Agoda). |
+
+**Rules for the full run**
+
+1. Every search is cached. The 25 pilot guides keep the pilot's query wording and dates, so they cost nothing again. A code change is rebuilt from the cache, never re-searched.
+2. Price fallback: query "hotels in <city>, <country>" from the start (no second run for a name clash). Search the first date. Stop that tier there if fewer than 5 qualifying hotels show (pilot: 7 of 7 such tiers failed anyway). Otherwise search February, May and August only. November 2027 stays an Agoda date but gets no Google search until Google prices it; the definition already takes each hotel's median over the dates it was priced.
+3. H8's Google results also go into H9's candidate pool: more candidates, no extra searches.
+4. H9 extra class searches go first only where the free Agoda file shows a qualifying property of that tier in that neighborhood (Agoda 8.0+, 50+ reviews). In the pilot that is 40 searches instead of 137, keeping 6 of the 8 gained picks. The other empty tiers are searched last, only with the budget that is left after H10, so no pick is lost to save searches.
+5. H10: one hostel search per guide only where Agoda lists a hostel in at least one of its neighborhoods.
+6. Trip.com hotel number (mainland China): only for final picks, never for runners-up, and never twice for the same hotel.
+7. Before each batch of 25, a dry run prints the exact number of searches it will spend. The account counter is logged at the start and end of every batch. The run stops with 50 searches in reserve.
+
+**New estimate** (3,525 placed neighborhoods in 893 guides)
+
+| Step | Before | After |
+|---|---|---|
+| H8 price fallback | about 3,000 to 3,300 | about 1,700 |
+| H9 one search per neighborhood (pilot cached) | about 3,400 | about 3,400 |
+| H9 extra class searches, Agoda-backed first | about 4,000 | about 1,200 |
+| H9 Trip.com numbers, final China picks | about 400 | about 400 |
+| H10 hostels | about 900 | about 850 |
+| Re-checks | about 1,100 | about 400 |
+| **Total** | **about 12,000 to 12,300** | **about 8,000** |
+
+That leaves about 7,000 of the 15,000 for the remaining extra class searches (step 4) and anything that goes wrong. These are estimates from 25 guides; each batch logs its real count.
+
+## Test of today's rules and fixes 1 and 2 (2026-12-14, 25 pilot guides, 348 slots)
+
+Script `_guidebuild/hotellinks/pilot4.py` (results in `pilot4/`). The rules applied: the measured price figures, price tiers, Comfort first with a 3★ floor, Luxury 5★ else the 4★ backup, Budget in band else the lowest-price backup, a price ladder in each neighborhood, the Agoda bar for mainland China. The price-figure fallback results were added to the candidate pool.
+
+| Run | Luxury | Comfort | Budget | Filled of 348 | Searches |
+|---|---|---|---|---|---|
+| Star tiers (pilot 3) | 53 | 73 | 22 | 148 (43%) | 234 (earlier) |
+| Price tiers (earlier test) | | | | 194 (56%) | 0 |
+| Today's rules, saved results only | 71 | 74 | 85 | 230 (66%) | 0 |
+| + fix 1 (Agoda price when Google shows none) | 72 | 75 | 85 | 232 (67%) | 0 |
+| + fix 2 (name search for the best Agoda hotel of an empty tier) | 81 | 81 | 89 | **251 (72%)** | 58 |
+
+- Of the 251: 11 Luxury picks are the 4★ backup (10 "bar", 1 "none") and 21 Budget picks are the lowest-price backup.
+- Checks: 0 ladder breaks, 0 hotels in two slots, 0 Comfort picks under 3★.
+- Fix 1 added little (2 picks) because the fallback results already gave most hotels a Google price on another date.
+- Fix 2: 58 searches, 19 more slots filled (about 1 per 3 searches, against 1 per 15 for the old class-filtered searches). 35 searches opened the hotel directly, 21 returned a short list, 2 returned nothing. A returned hotel is placed by its own map point and passes the same gates, so a wrong match cannot become a pick in the wrong place.
+- 58 searches were spent against the "about 40" estimate (the plan listed 58 empty slots with an Agoda candidate).
+- Still empty: 97 slots (reasons not yet broken down).
+
+### Update 2026-12-15: serviced apartments out, Agoda match fixed, a price-date problem found
+
+- Serviced apartments and campsites excluded (Jeff; decisions.md 2026-12-15).
+- **Bug fixed in the test script:** the Agoda name match counted city, neighborhood and generic words, so some hotels were paired with a different Agoda hotel nearby (Hotel Associa Shin-Yokohama with Courtyard Shin-Yokohama; Novotel Parque 93 with Salvio Parque 93; Riad Dar Zelda with Riad Dar Kleta; Chunxi Hotel with Hilton Garden Inn). A wrong match gives the wrong star, the wrong China review bar and, later, a link to the wrong hotel. The match now uses only the distinctive words of each name. One pair is still doubtful: Barceló Palmeraie Oasis Resort with Palmeraie Oasis Camp (Barceló).
+- Result: 245 of 348 (was 251): 14 picks dropped (7 serviced apartments or campsites, the rest from corrected matches), 6 new.
+- **Hotel Arrizul Congress, Gros, San Sebastián (Jeff's pin, 2026-12-15):** in the candidate list, 4★, Google 4.3 with 712 reviews, passes the review bar. Left out of Comfort and Luxury by its price: $86 on Google for 20 Jan 2027 and $78 on Agoda for 17 Feb (Agoda showed no rate for May, Aug or Nov). San Sebastián's Comfort cut-off is $125 (halfway between the Budget figure $105 and the Comfort figure $145), so it counted as a Budget candidate and lost Budget to Leonardo Boutique (4.7, 851 reviews). Cause: the city figures are a median over Feb, May, Aug and Nov, but each hotel is priced on one January night, San Sebastián's cheapest season. Gros has no Comfort or Luxury pick as a result.
+
+## Pilot re-run on 19 May 2027 with season figures (2026-12-15)
+
+Script `_guidebuild/hotellinks/pilot5.py`, picks in `hotel-pilot5-picks-2026-12-15.md`. Season figures per tier from the saved Agoda prices (Google fallback where Agoda was short); each hotel priced on 19 May only and compared with that night's tier figures.
+
+| Run | Luxury | Comfort | Budget | Filled of 348 | Searches |
+|---|---|---|---|---|---|
+| 20 Jan, one year-round figure (pilot 4 after the fixes) | 79 | 80 | 86 | 245 | 58 |
+| 19 May, season figures, saved and new results | 70 | 88 | 79 | 237 | 116 |
+| + fix 1 | 70 | 88 | 78 | 236 | 0 |
+| + fix 2 | 81 | 92 | 84 | **257 (74%)** | 56 |
+
+- 172 searches in all (14,942 → 14,770). Checks: 0 ladder breaks, 0 hotels in two slots, 0 Comfort under 3★, 0 serviced apartments.
+- Still empty: Luxury 35, Comfort 24, Budget 32. 11 Luxury picks are the 4★ backup, 23 Budget picks the lowest-price backup.
+- 7 tiers have no season figure (too few hotels on any date): Gold Coast, Split and Maputo Budget; Stuttgart Budget and Luxury; Poznań and San Sebastián Luxury. They use the year-round figure.
+- Hotel Arrizul Congress (Gros): Google lists it on 19 May with no price and Agoda has no rate that night, so it is not on sale for that date and cannot be compared. Gros Comfort is now Hotel Villa Eugenia (3★, $237; May Comfort band $177 to $293).
+
+### Empty slots: Luxury ceiling removed, second results page tested (2026-12-15)
+
+Why the 91 empty slots were empty (saved results, 0 searches): price outside the band or the ladder 31, the only good hotel already used in another tier 25, Agoda lists one Google did not show 8, not on sale 19 May 4, under the review bar 12, no hotel of that kind at all 11.
+
+| Step | Filled of 348 | Searches |
+|---|---|---|
+| 19 May run | 257 | 172 |
+| No Luxury ceiling (decisions.md 2026-12-15) | 263 | 0 |
+| Second page of Google results for the 28 neighborhoods short of candidates | **265 (76%)** | 28 |
+
+- 13 Luxury picks are now above the old ceiling, all real top hotels (Hotel Maria Cristina, Four Seasons Lion Palace, InterContinental Phuket, Marina Bay Sands, Jnane Tamsna).
+- Second pages filled 2 slots for 28 searches (1 per 14). Not worth it for the full run: about 850 neighborhoods would qualify for about 60 picks.
+- The 4 slots not on sale on 19 May were not retried on another date: the ladder needs all three picks priced on the same night.
+- Checks: 0 ladder breaks, 0 hotels in two slots, 0 Comfort under 3★. Searches left: 14,742.

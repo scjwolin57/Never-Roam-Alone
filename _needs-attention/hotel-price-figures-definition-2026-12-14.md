@@ -1,4 +1,4 @@
-# Hotel price figures: definition (approved by Jeff 2026-12-14, as drafted: neighborhood areas, card wording (a))
+# Hotel price figures: definition (approved by Jeff 2026-12-14, as drafted: neighborhood areas, card wording (a); amended 2026-12-15: low and high season figures, see Amendment)
 
 **The question:** do you approve this definition for the three hotel price figures (Budget, Comfort, Luxury), so they can be re-measured for all 893 guides by one method?
 
@@ -32,6 +32,22 @@ Nothing changes on the site or in the sheet until you approve. Parts marked **(c
 | **As-of** | Month checked and the 4 dates, stored with the figures and in the sheet. |
 | **Re-run** | Once a year, the whole column in one commit, never city by city (§4.2). |
 
+## Amendment 2026-12-15: low and high season figures (approved by Jeff)
+
+Jeff: "what if we showed a peak season and off season rate?" (for the hotel card's figures and the tier figures, not hotel rates), then "Yes, amend it". Reason: one year-round figure fits no season in seasonal cities. San Sebastián Comfort is $82 in February and $365 in August against one figure of $144, so a good 4★ at $86 in winter (Hotel Arrizul Congress, Gros) was read as Budget.
+
+| Part | Definition |
+|---|---|
+| **Date figure** | For each tier and each of the 4 dates: the median price across the tier's hotels on sale that night. A date counts only with 3+ hotels on sale and at least half as many as the tier's best date (the existing date rule). |
+| **Low season / High season** | The lowest and the highest of the tier's counted date figures, each with its month. Seasons come from the prices, not the calendar (Phuket's high season shows in February and November). With one counted date, one figure is shown, not a range. |
+| **Year-round figure** | The figure defined above (median of the date figures) stays in `hotel.b`, `cost.hotel`, `hotel.h`. It feeds the daily cost estimator, the finder and the directory cost sort, which keep needing one number. It is no longer shown on the hotel card. |
+| **Estimates** | A tier estimated by the ratio method gets its low and high from the city's Comfort low and high × the same ratio, flagged as estimated. |
+| **Order check** | Budget < Comfort < Luxury on each date with all three; a break is listed for review, never forced. |
+| **Hotel picks** | Each pick is compared with the tier figures of the date it was priced on (cut-offs halfway between that date's figures). The neighborhood searches run on 19 May 2027, a figure date, instead of 20 Jan (19 May, not 17 Feb: February misses hotels closed for winter, e.g. Santorini Comfort 11 on sale in Feb, 27 in May; Jeff, 2026-12-15). A tier with no figure on that date uses its year-round figure and is noted. |
+| **On the card** | *(Replaced 2026-12-18, Jeff: header "Hotel Room · Estimated Nightly Price", the bubble calls them estimates ("these figures are estimates"); a Low season / High season switch, one line per tier: tier, three-month range of that tier's own low or high month (Feb = Jan–Mar, May = Apr–Jun, Aug = Jul–Sep, Nov = Oct–Dec), price; square boxes, Low first; the info bubble says each range is priced from one Wednesday and one Saturday in its middle month.)* Was: each tier shows "Low season (<month>) $X · High season (<month>) $Y". No hotel's own rate is shown anywhere. The info text says the figures come from 4 sampled nights across the year, so a short peak (Christmas, a festival) can fall between them. Wording approved in the preview (H12). |
+| **Data** | Per guide: low and high figure and month for each tier, beside the year-round figure; exact keys and sheet columns set in CITY_SCHEMA.md in the H8 change (2 figures and 2 months per tier). |
+| **Cost** | No extra searches or calls: the 4 dates are already priced for the year-round figure. |
+
 ## What changes where (after approval)
 
 1. **CITY_SCHEMA.md:** this definition replaces "budget/high hotel USD/night".
@@ -58,3 +74,54 @@ Nothing changes on the site or in the sheet until you approve. Parts marked **(c
 1. Approve the definition? Yes / change: ______
 2. Where: the neighborhood areas, or the whole city?
 3. Card wording: (a) "Typical Nightly Price", or (b) keep "Nightly Avg"?
+
+## Amendment 2026-12-15 (2): Budget includes unrated hotels (approved by Jeff)
+
+Budget = Agoda hotels, inns and guesthouses rated 1 or 2 stars **or with no star rating**, priced at or below the guide's Comfort figure. Hostels, apartments and serviced apartments stay out. Every guide's Budget is re-measured by this rule (Agoda only, no searches). Reason: under the star-only rule Budget was worked out, not measured, in 433 of 893 guides.
+
+
+## Amendment 2026-12-15 (3): pooled typical price (approved by Jeff)
+
+A guide with no tier measured gets one pooled "Typical price" from every hotel, inn and guesthouse in the area, any star or none (Agoda first, else Google with no star filter), same date rules. The card shows only measured tiers; a guide with nothing measured shows no hotel price and says too few hotels are listed online. The cost estimator and finder use the nearest measured figure for a missing tier inside the math only. (decisions.md 2026-12-15)
+
+## Amendment 2026-12-15 (4): price floor (approved by Jeff)
+
+Comfort is worked out first with no bounds and anchors the others: Luxury counts only hotels priced at or above the Comfort figure, Budget only hotels at or below it. Budget prices under half the Budget figure are checked for the room sold; a bunk, dorm or bed in a shared room does not count. (decisions.md 2026-12-15)
+
+## Amendment 2026-12-15 (5): star screening (approved by Jeff)
+
+Comfort and Luxury count only properties Agoda types as Hotel or Resort; other types with 3 to 5 stars go to a backup list (`hotel-star-backup-2026-12-15.csv`). A 5 star needs an Agoda guest score of 8.5 or higher (no score = out). A hotel with 2 or more warning signs is out (Agoda and Google 2+ stars apart; a guesthouse-type word in the name; under 20 reviews as a second sign only). Hotels on the review list (`hotel-star-review-2026-12-15.csv`) stay out until Jeff's call is written to `star_overrides.json`. Comfort has no second price trim (option B). (decisions.md 2026-12-15)
+
+## Amendment 2026-12-16: small samples and duplicate listings (approved by Jeff)
+
+| Part | Rule |
+|---|---|
+| **Minimum** (replaces the line above) | 5 hotels in the tier as before. If neither Agoda nor Google reaches 5, Agoda with 3 or 4 hotels is accepted when the dearest costs no more than 2 times the cheapest. Neighborhoods first, then the city; each hotel priced on 2+ of the 4 dates; 2+ nights with 3+ hotels on sale. |
+| **Duplicates** | A hotel Agoda lists twice under two IDs counts once, in every tier: the same name (accents, "hotel", "the", "de" and similar words set aside) within 400 m, or one name inside the other within 30 m ("Hotel Chopin" and "Hotel Chopin Grands-Boulevards Paris"). A brand-tier word in the difference keeps them apart (ibis budget Bern Expo and ibis Bern Expo are two hotels). Copies found by hand that the rule misses are listed by Agoda ID in `figures/same_hotel.json` (Gateway Madurai, Skostredet Bergen, Regent Petite France Strasbourg and its annex). |
+| **Card** | A tier from 3 or 4 hotels says so in the hotel card's info bubble ("based on 3 to 4 hotels"). It is a measured price, not an estimate. |
+
+(decisions.md 2026-12-16; dry run `hotel-small-sample-2x-dryrun-2026-12-16.md`)
+
+## Amendment 2026-12-16 (2): after taxes and fees (approved by Jeff)
+
+Every figure is the price after taxes and fees, what a traveler pays per night. Agoda's API gives prices before taxes and fees, so each Agoda tier is multiplied by the guide's tax factor: the median of Google Hotels' after-tax / before-tax price over the hotels in that guide's Google Hotels results (saved results with 5+ priced hotels, else one search for 19 May 2027). Google tiers are already after tax. One factor per guide, for all three tiers. A guide with no tax data is flagged and its Agoda tiers stay before tax until checked. Expedia check behind this: `hotel-expedia-saturday-check-2026-12-16.md`.
+
+(decisions.md 2026-12-16; `figures/tax.py`, `figures/tax_factor.json`)
+
+## Amendment 2026-12-17: all eight nights (approved by Jeff)
+
+| | |
+|---|---|
+| **Nights** (replaces the four Wednesdays) | Eight one-night stays: a Wednesday and a Saturday in each season. Wednesdays 17 Feb, 19 May, 18 Aug, 17 Nov 2027; Saturdays 20 Feb, 22 May, 21 Aug, 20 Nov 2027. Weekday prices alone under-read leisure cities (Las Vegas Comfort $70 on Wednesdays, $260 on Saturdays). |
+| **Hotel price** | A hotel counts when it is priced on 2+ of the 8 nights in 2+ different months; its price is the median of its nights. (With one night a month, "2+ nights" already meant 2+ seasons; a Wednesday and Saturday in the same month do not count as two seasons. Without this, Mecca's Budget figure came from February alone, Ramadan 2027.) |
+| **Tier figure** | The median of the night figures (each night needs 3+ hotels on sale, and at least half as many as the best night), over up to 8 nights; the qualifying nights must fall in 2+ different months. |
+| **Low and high season** | A season is a month. Its figure is the mean of that month's Wednesday and Saturday night figures (the one night when only one qualifies). Low season is the cheapest month, high season the dearest, so one month is never both. |
+| **Google tiers** | Use the same Wednesday and Saturday nights as Agoda (17/20 Feb, 19/22 May, 18/21 Aug), same wording for both (Jeff, 2026-12-17). Google Luxury counts only hotels with a Google guest score of 4.3 of 5 or higher. Orlando is searched as "hotels in Orlando, Florida". |
+| **Unrated chain hotels** | The 396 listed in `hotel-unrated-dropped-2026-12-16.csv` stay out (Jeff, 2026-12-17). |
+| **Vatican City tax** | Uses Rome's tax factor, x1.146 (Jeff, 2026-12-17). |
+
+(decisions.md 2026-12-17; check behind it: `hotel-expedia-saturday-check-2026-12-16.md` section 3)
+
+
+| **Guides with no price from Agoda or Google** *(added 2026-12-18, Jeff)* | Sanctioned countries (Iran, Cuba, Syria, North Korea): no figure; the card says "Hotel prices for this city aren't found online." Every other guide: a Booking.com browser check (one night, Wed 19 May 2027, 2 adults; hotel, motel, resort, B&B, guesthouse or lodge within 5 miles of the centre; the total Booking shows). Figure from 5+ hotels, or 3 to 4 within 2x; median, tier rounding. Stored as `hotel.est` with the source and date, a labelled estimate, never a measured price. Fewer hotels: no figure, the card says too few hotels are listed online. |
+| **Card for a Booking.com estimate** *(added 2026-12-18, Jeff)* | One "Typical price" line, no season switch; the bubble says it is an estimate from Booking.com for one night in May 2027, with the checked date. Feeds the estimator as Comfort. |

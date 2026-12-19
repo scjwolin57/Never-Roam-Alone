@@ -234,10 +234,21 @@
   /* Hotel card: avg (mid-range) figure up top with an info bubble for the
      citywide disclaimer, the three tiers on one compact row, then the rest of
      the card split between Laundry and Gym. */
-  .hotel-row{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.08)}   /* one row when the currency is short; wraps for CFA/JPY-length figures instead of colliding */
-  .hotel-row .ht{display:flex;flex-direction:column;min-width:0}
-  .hotel-row .ht-k{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;white-space:nowrap}
-  .hotel-row .ht-v{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:.95rem;margin-top:1px;white-space:nowrap}
+  /* Hotel price figures (H8): a Low season / High season switch of square boxes, then one line per tier
+     (label, its 3-month range, price); the list's data-s shows one season (decisions.md 2026-12-18). */
+  .hs-list{margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.08)}
+  .hs-pick{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 8px}
+  .hs-pick label{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;cursor:pointer}
+  .hs-pick input{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin:0;border:1.5px solid var(--green);border-radius:2px;display:grid;place-content:center;background:#fff;cursor:pointer}
+  .hs-pick input:checked::before{content:"";width:8px;height:8px;background:var(--green)}
+  .hs-pick input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .hs-rows{display:flex;flex-direction:column;gap:6px}
+  .hs-list[data-s="low"] .hs-high,.hs-list[data-s="high"] .hs-low{display:none}
+  .hs-one{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0}
+  .hs-one .ht-k{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;white-space:nowrap}
+  .hs-one .hs-m{font-size:.75rem;color:var(--muted);margin-left:6px;font-weight:500;text-transform:none;letter-spacing:0}
+  .hs-one b{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:.95rem;white-space:nowrap}
+  .hs-none,.cc-none{font-size:.8rem;color:var(--muted);margin:0;line-height:1.4}
   .hotel-extras{display:grid;grid-template-columns:1fr 1fr;margin-top:auto;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
   .hotel-extras .hx{display:flex;flex-direction:column;min-width:0;padding-right:10px}
   .hotel-extras .hx+.hx{border-left:1px solid rgba(0,0,0,.08);padding-left:12px;padding-right:0}

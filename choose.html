@@ -1777,7 +1777,7 @@ function renderFinder(){
   const nightsAssumed = !nightsIn && nights ? true : false;
 
   const rows = [];
-  let hiddenBudget = 0, hiddenMode = 0, hiddenEntry = 0;
+  let hiddenBudget = 0, hiddenMode = 0, hiddenEntry = 0, hiddenNoPrice = 0;
   CITIES.forEach((c,i)=>{
     if(cont && continentFor(c) !== cont) return;                               // continent filter
     if(geo && c.city.toLowerCase() === (geo.city||"").toLowerCase()) return;   // not your own city
@@ -1820,6 +1820,7 @@ function renderFinder(){
     const totalFor = st => travelers*trav + nights*dt[SK[st]];
     let fitStyle = null, fitTotal = null, perDay = null;
     const styleChoice = travelStyleEl.value;
+    if(budget && nights && !dt){ hiddenNoPrice++; return; }   // no hotel figure (H8): a budget fit can't be worked out
     if(nights && dt){
       if(styleChoice){
         fitTotal = totalFor(styleChoice);
@@ -1848,14 +1849,14 @@ function renderFinder(){
     if(vi) score += vi.cat==="free" ? 12 : vi.cat==="voa" ? 9 : vi.cat==="eta" ? 8 : vi.cat==="evisa" ? 5 : 0;
     if(cmp) score += Math.max(0, 1 - cmp.km/20000)*8;                // closer is easier
 
-    rows.push({ c, i, cmp, m, vi, fitStyle, fitTotal, perDay, rooms: dt ? dt.rooms : 1, dtMid: dt ? dt.m : 0, n:nights, travelers,
+    rows.push({ c, i, cmp, m, vi, fitStyle, fitTotal, perDay, rooms: dt ? dt.rooms : 1, dtMid: dt ? dt.m : null, n:nights, travelers,
                 count: counts ? counts[i] : null, match, score });
   });
 
   /* sort */
   if(sortBy === "near" && !geo) sortBy = "match";
-  const totalFor = r => r.fitTotal != null ? r.fitTotal : travelers*(r.m ? tripCost(r.m) : 0) + 7*r.dtMid;
-  if(sortBy === "cost")         rows.sort((a,b)=> totalFor(a)-totalFor(b));
+  const totalFor = r => r.fitTotal != null ? r.fitTotal : r.dtMid == null ? Infinity : travelers*(r.m ? tripCost(r.m) : 0) + 7*r.dtMid;   // no hotel figure: last
+  if(sortBy === "cost")         rows.sort((a,b)=> { const x = totalFor(a), y = totalFor(b); return x === y ? 0 : x - y; });
   else if(sortBy === "popular") rows.sort((a,b)=> b.c.visitors-a.c.visitors);
   else if(sortBy === "near")    rows.sort((a,b)=> a.cmp.km-b.cmp.km);
   else                          rows.sort((a,b)=> b.score-a.score);
@@ -1871,6 +1872,7 @@ function renderFinder(){
   if(hiddenBudget) hiddenBits.push(`${hiddenBudget} over budget`);
   if(hiddenMode)   hiddenBits.push(`${hiddenMode} not workable by ${UI_MODE_KEY[mode] ? mode.toLowerCase() : "any mode"}`);
   if(hiddenEntry)  hiddenBits.push(`${hiddenEntry} with no admission on your passport`);
+  if(hiddenNoPrice) hiddenBits.push(`${hiddenNoPrice} with no hotel price to check against your budget`);
   const subBits = [];
   subBits.push(`Showing <strong>${rows.length}</strong> of ${CITIES.length} destinations` +
                (hiddenBits.length ? ` — ${hiddenBits.join(", ")} hidden` : "") + ".");

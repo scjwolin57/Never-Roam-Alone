@@ -438,7 +438,11 @@ document.addEventListener("click", (e) => {
    all rank a city's cost the same way. */
 function dailyCost(c) {
   const t = window.NRA_COST ? NRA_COST.perPerson(c, { travelers: 2 }) : null;
-  return t ? t.m : (c.cost.hotel + c.cost.meal + c.cost.taxi);
+  return t ? t.m : null;   // no hotel figure (H8): no estimate, sorted last either way
+}
+function byCost(dir) {
+  return (a, b) => { const x = dailyCost(a), y = dailyCost(b);
+    return x == null ? (y == null ? 0 : 1) : y == null ? -1 : dir * (x - y); };
 }
 
 function sortList(list, mode) {
@@ -448,8 +452,8 @@ function sortList(list, mode) {
     case "za": sorted.sort((a, b) => b.city.localeCompare(a.city)); break;
     case "visited": sorted.sort((a, b) => b.visitors - a.visitors); break;
     case "least-visited": sorted.sort((a, b) => a.visitors - b.visitors); break;
-    case "cheap": sorted.sort((a, b) => dailyCost(a) - dailyCost(b)); break;
-    case "lux": sorted.sort((a, b) => dailyCost(b) - dailyCost(a)); break;
+    case "cheap": sorted.sort(byCost(1)); break;
+    case "lux": sorted.sort(byCost(-1)); break;
   }
   return sorted;
 }
